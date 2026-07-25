@@ -318,7 +318,7 @@
   }
   .card {
     position: relative; overflow: hidden;
-    background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
     border: 1px solid var(--panel-border);
     border-radius: var(--radius);
     padding: 54px 26px 26px; /* top room reserved for the absolute .tag */
@@ -413,7 +413,7 @@
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
     font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .16em;
     border: 1px solid var(--panel-border); border-radius: var(--radius);
-    padding: 16px 20px; margin-bottom: 16px; background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    padding: 16px 20px; margin-bottom: 16px; background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
   }
   .status-banner .dot { width: 10px; height: 10px; border-radius: 50%; background: #3dff8e; box-shadow: 0 0 12px #3dff8e; animation: pulse 2s infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
@@ -422,7 +422,7 @@
   .incident {
     display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap;
     border: 1px solid var(--panel-border); border-radius: var(--radius);
-    padding: 14px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    padding: 14px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
   }
   .incident .when { color: var(--muted); min-width: 110px; }
   .incident .what { flex: 1; min-width: 220px; }
@@ -439,7 +439,7 @@
   /* ---------- featured-on (Prime reaction) ---------- */
   .featured-on {
     margin-top: 16px; padding: 26px;
-    border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
     display: grid; grid-template-columns: 1fr 1.2fr; gap: 26px; align-items: center;
   }
   .featured-on .video { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: calc(var(--radius)); }
@@ -495,11 +495,56 @@
   .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s var(--ease-spring); }
   .reveal.in { opacity: 1; transform: none; }
 
+  @media (max-width: 1024px) {
+    /* the Primeagen block must stack before the video gets squeezed */
+    .featured-on { grid-template-columns: 1fr; }
+  }
+
   @media (max-width: 860px) {
-    .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 140px; }
+    /* rows must stay auto-sized here too, or content overlaps the .tag */
+    .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(150px, auto); }
     .posts { grid-template-columns: 1fr; }
     .card.post.featured { grid-column: auto; }
     .topics { grid-template-columns: 1fr; }
+    .bento-section { padding: 70px 20px 90px; }
+  }
+
+  @media (max-width: 560px) {
+    header { padding: 13px 16px; }
+    .logo { font-size: 12px; gap: 8px; }
+    .logo .px { width: 18px; height: 18px; }
+    .mode-toggle { font-size: 11px; }
+    .mode-toggle button { padding: 7px 14px; }
+
+    .hero { padding: 96px 20px 70px; }
+    .kicker { font-size: 11px; letter-spacing: .2em; }
+    .cta-row { flex-direction: column; align-items: stretch; }
+    .btn { text-align: center; }
+
+    .bento-section { padding: 58px 18px 76px; }
+    .bento { grid-template-columns: 1fr; }
+    .card.wide, .card.tall { grid-column: auto; grid-row: auto; }
+    .card { padding: 46px 20px 22px; }
+    .card .tag { top: 18px; left: 20px; }
+    .card .big { font-size: 46px; }
+
+    .posts-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .card.post { min-height: 0; padding: 22px 20px; }
+    .card.post .meta { margin-bottom: 10px; }
+
+    .status-banner { gap: 10px; font-size: 11px; padding: 14px 18px; }
+    .status-banner .uptime { margin-left: 0; flex-basis: 100%; }
+    .incident { flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 18px; }
+    .incident .when, .incident .what { min-width: 0; }
+    .telemetry { padding: 16px 18px; font-size: 12px; overflow-x: auto; }
+
+    .featured-on { padding: 22px; gap: 18px; }
+    .speak-cta { flex-direction: column; align-items: stretch; margin-top: 32px; }
+    .card.topic { padding-top: 46px; }
+
+    #term { max-height: 62vh; font-size: 12px; padding: 14px 16px; }
+    .term-hint { font-size: 9px; letter-spacing: .16em; }
+    #toast { font-size: 12px; padding: 14px 18px; width: calc(100% - 36px); }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -822,37 +867,40 @@
   let W, H, t = 0;
   const mouse = { x: -9999, y: -9999 };
 
+  /* cap the backing store: phones report dpr 3, which triples paint cost
+     for a purely decorative background */
+  const DPR = Math.min(devicePixelRatio || 1, 2);
   function resize() {
     const r = canvas.getBoundingClientRect();
-    W = canvas.width = r.width * devicePixelRatio;
-    H = canvas.height = r.height * devicePixelRatio;
+    W = canvas.width = r.width * DPR;
+    H = canvas.height = r.height * DPR;
   }
   resize();
   addEventListener("resize", resize);
   addEventListener("mousemove", e => {
     const r = canvas.getBoundingClientRect();
-    mouse.x = (e.clientX - r.left) * devicePixelRatio;
-    mouse.y = (e.clientY - r.top) * devicePixelRatio;
+    mouse.x = (e.clientX - r.left) * DPR;
+    mouse.y = (e.clientY - r.top) * DPR;
   });
 
   const FUNK_COLORS = ["#ff2ec4", "#00e5ff", "#c8ff3e"];
 
   function drawFunk() {
     ctx.clearRect(0, 0, W, H);
-    const cell = 18 * devicePixelRatio;
+    const cell = 18 * DPR;
     const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
     for (let j = 0; j < rows; j++) {
       const glitch = Math.sin(t * 0.9 + j * 13.7) > 0.997 ? cell * 2 : 0;
       for (let i = 0; i < cols; i++) {
         const x = i * cell + glitch, y = j * cell;
         const dx = x - mouse.x, dy = y - mouse.y;
-        const boost = Math.max(0, 1 - Math.hypot(dx, dy) / (260 * devicePixelRatio));
+        const boost = Math.max(0, 1 - Math.hypot(dx, dy) / (260 * DPR));
         let v = Math.sin(i * 0.35 + t) * Math.cos(j * 0.28 - t * 0.6) + boost * 1.6;
         const th = root.classList.contains("max-funk") ? 0.5 : 0.82;
         if (v > th) {
           ctx.globalAlpha = Math.min(0.85, (v - th) * 1.8 + boost * 0.4);
           ctx.fillStyle = FUNK_COLORS[(i + j) % 3];
-          ctx.fillRect(x, y, cell - 3 * devicePixelRatio, cell - 3 * devicePixelRatio);
+          ctx.fillRect(x, y, cell - 3 * DPR, cell - 3 * DPR);
         }
       }
     }
@@ -862,17 +910,17 @@
   function drawSuit() {
     ctx.clearRect(0, 0, W, H);
     const lines = 22;
-    ctx.lineWidth = devicePixelRatio;
+    ctx.lineWidth = DPR;
     for (let j = 0; j < lines; j++) {
       const baseY = (H / (lines + 1)) * (j + 1);
       ctx.strokeStyle = "rgba(91,141,255," + (0.04 + 0.05 * Math.sin(j * 0.6 + t * 0.4) ** 2) + ")";
       ctx.beginPath();
-      for (let x = 0; x <= W; x += 8 * devicePixelRatio) {
+      for (let x = 0; x <= W; x += 8 * DPR) {
         const dx = x - mouse.x, dy = baseY - mouse.y;
-        const push = Math.max(0, 1 - Math.hypot(dx, dy) / (300 * devicePixelRatio)) * 40 * devicePixelRatio;
+        const push = Math.max(0, 1 - Math.hypot(dx, dy) / (300 * DPR)) * 40 * DPR;
         const y = baseY
-          + Math.sin(x * 0.0016 + t * 0.5 + j * 0.8) * 24 * devicePixelRatio
-          + Math.sin(x * 0.004 - t * 0.3 + j) * 10 * devicePixelRatio
+          + Math.sin(x * 0.0016 + t * 0.5 + j * 0.8) * 24 * DPR
+          + Math.sin(x * 0.004 - t * 0.3 + j) * 10 * DPR
           - push * Math.sign(dy || 1);
         x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
