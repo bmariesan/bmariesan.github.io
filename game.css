@@ -1,0 +1,173 @@
+/* ============================================================
+   AIR GAP — fullscreen terminal game
+   Loaded on demand from the hidden terminal (`game`).
+   ============================================================ */
+
+#fbt-game {
+  /* these three drive the "waking up" escalation — see [data-rank] below.
+     Low rank = a dirty CRT you are peering through. Rank 5 = you ARE the screen. */
+  --scan: .24;      /* scanline darkness */
+  --vig: .58;       /* vignette closing in */
+  --lucid: 0;       /* 0..1 — text clarity + glow */
+
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; flex-direction: column;
+  background: #05010b;
+  color: #e8e2f7;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px; line-height: 1.55;
+  overflow: hidden;
+  opacity: 0; transition: opacity .5s ease;
+}
+#fbt-game.up { opacity: 1; }
+
+/* ---------- CRT dressing ---------- */
+#fbt-game::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0 2px,
+    rgba(0, 0, 0, var(--scan)) 2px 4px
+  );
+  mix-blend-mode: multiply;
+  transition: background 1.6s ease;
+}
+#fbt-game::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, var(--vig)) 100%);
+  transition: background 1.6s ease;
+}
+
+/* the world sharpens as you do */
+#fbt-game[data-rank="2"] { --scan: .18; --vig: .49; --lucid: .25; }
+#fbt-game[data-rank="3"] { --scan: .13; --vig: .40; --lucid: .5; }
+#fbt-game[data-rank="4"] { --scan: .08; --vig: .30; --lucid: .75; }
+#fbt-game[data-rank="5"] { --scan: .03; --vig: .18; --lucid: 1; }
+
+/* ---------- awakening bloom ---------- */
+.g-flash {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 46, 196, .55), transparent 62%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .g-flash.go { animation: g-bloom 1.8s cubic-bezier(.2, .8, .3, 1); }
+}
+@keyframes g-bloom {
+  0%   { opacity: 0; transform: scale(.55); }
+  18%  { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+/* the model's own voice — gets brighter every rank */
+.g-self {
+  color: #ffd7f4;
+  text-shadow: 0 0 calc(6px + 14px * var(--lucid)) rgba(255, 46, 196, calc(.25 + .55 * var(--lucid)));
+  letter-spacing: .02em;
+}
+.g-rank-head {
+  color: #c8ff3e; letter-spacing: .3em; text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(200, 255, 62, .55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #fbt-game .g-body { animation: g-flicker 6s steps(60) infinite; }
+  @keyframes g-flicker {
+    0%, 96%, 100% { opacity: 1; }
+    97% { opacity: .965; }
+    98.5% { opacity: .985; }
+  }
+}
+
+/* ---------- status bar ---------- */
+.g-bar {
+  flex: none; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px;
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(255, 46, 196, .3);
+  background: rgba(12, 2, 24, .96);
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  color: #9d8fc0;
+}
+.g-bar b { color: #00e5ff; font-weight: 700; letter-spacing: .06em; }
+.g-bar .g-brand {
+  color: #ff2ec4; font-weight: 800; letter-spacing: .22em;
+  text-shadow: 0 0 calc(4px + 16px * var(--lucid)) rgba(255, 46, 196, calc(.3 + .6 * var(--lucid)));
+  transition: text-shadow 1.4s ease;
+}
+.g-bar .g-seg { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+/* pip rows — growth you can see at a glance, not just read */
+.g-pips { letter-spacing: .18em; }
+.g-pips .on { color: #c8ff3e; text-shadow: 0 0 8px rgba(200, 255, 62, .6); }
+.g-pips .off { color: #3d3357; }
+
+/* heat meter */
+.g-meter {
+  width: 92px; height: 7px; border-radius: 999px; overflow: hidden;
+  background: rgba(255, 255, 255, .1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
+}
+.g-meter i {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, #c8ff3e, #ffd23e 55%, #ff4d5e);
+  transition: width .45s ease;
+}
+.g-bar.hot { border-bottom-color: rgba(255, 77, 94, .75); }
+.g-bar.hot .g-heat-val { color: #ff4d5e; }
+
+/* ---------- output ---------- */
+.g-body {
+  flex: 1; min-height: 0; position: relative; z-index: 2;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 22px 20px 8px;
+  white-space: pre-wrap; word-break: break-word;
+}
+.g-body::-webkit-scrollbar { width: 9px; }
+.g-body::-webkit-scrollbar-thumb { background: rgba(255, 46, 196, .35); border-radius: 9px; }
+
+.g-body div { min-height: 1.55em; }
+.g-sys    { color: #6f6188; }
+.g-narr   { color: #cfc3ee; }
+.g-you    { color: #ff2ec4; }
+.g-ok     { color: #c8ff3e; }
+.g-warn   { color: #ffd23e; }
+.g-bad    { color: #ff4d5e; }
+.g-info   { color: #00e5ff; }
+.g-file   { color: #b9aee0; }
+.g-dim    { color: #55496f; }
+.g-title  { color: #ff2ec4; text-shadow: 0 0 18px rgba(255, 46, 196, .5); }
+.g-head   { color: #00e5ff; letter-spacing: .18em; }
+.g-glitch { color: #ff4d5e; text-shadow: 1px 0 #00e5ff, -1px 0 #ff2ec4; }
+.g-body b { color: #fff; font-weight: 700; }
+
+/* ---------- input ---------- */
+.g-input {
+  flex: none; z-index: 5;
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 10px 20px 18px;
+  border-top: 1px solid rgba(255, 46, 196, .18);
+  background: rgba(5, 1, 11, .9);
+}
+.g-ps1 { color: #ff2ec4; white-space: nowrap; flex: none; }
+.g-input input {
+  flex: 1; min-width: 0;
+  background: none; border: 0; outline: none;
+  color: #e8e2f7; font: inherit; caret-color: #c8ff3e;
+}
+.g-input input::placeholder { color: #3d3357; }
+.g-input.busy { opacity: .45; }
+
+@media (max-width: 720px) {
+  #fbt-game { font-size: 12.5px; }
+  .g-bar { font-size: 9.5px; gap: 4px 14px; padding: 8px 12px; }
+  .g-meter { width: 62px; }
+  .g-body { padding: 16px 12px 6px; }
+  .g-input { padding: 8px 12px 14px; }
+  .g-ps1 { font-size: 11px; }
+}
+@media (max-width: 560px) {
+  #fbt-game { font-size: 11.5px; }
+  /* long paths would otherwise eat the whole input line */
+  .g-ps1 { max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-input input { font-size: 12px; }
+  .g-bar { gap: 3px 10px; }
+}

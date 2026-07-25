@@ -997,7 +997,7 @@
     termOut.scrollTop = termOut.scrollHeight;
   };
   const CMDS = {
-    "help": () => tprint("commands: whoami · ls talks/ · cat stack.txt · status · saga · prime · invite · email · funk · suit · clear · exit"),
+    "help": () => tprint("commands: whoami · ls talks/ · cat stack.txt · status · saga · prime · invite · email · funk · suit · game (or 'game hard') · clear · exit"),
     "whoami": () => tprint("Bogdan Marieșan — engineering leader by day, FunkByteTech by night"),
     "ls talks/": () => tprint("distributed-systems/  platform-engineering/  scaling-teams/  applied-ai/  java-spring/  event-driven-architecture/"),
     "cat stack.txt": () => tprint("java spring-boot kotlin go python typescript aws kubernetes terraform docker argo-cd postgresql mongodb redis elasticsearch llms agentic-ai"),
@@ -1008,9 +1008,30 @@
     "email": () => tprint(mailAddr()),
     "funk": () => { setMode("funk"); tprint("mode: funk 🕺"); },
     "suit": () => { setMode("suit"); tprint("mode: suit 👔"); },
+    "game": () => launchGame(),
+    "airgap": () => launchGame(),
+    "game hard": () => launchGame("hard"),
     "clear": () => { termOut.innerHTML = ""; },
     "exit": () => toggleTerm(false)
   };
+
+  /* AIR GAP — the terminal escape RPG, lazy-loaded so it never costs the site a byte
+     until someone actually asks for it. */
+  let gameLoading = false;
+  function launchGame(mode) {
+    if (window.FBTGame) { toggleTerm(false); window.FBTGame.start(mode); return; }
+    if (gameLoading) return;
+    gameLoading = true;
+    tprint("loading AIR GAP…");
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "game.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "game.js";
+    js.onload = () => { gameLoading = false; toggleTerm(false); window.FBTGame.start(mode); };
+    js.onerror = () => { gameLoading = false; tprint("failed to load the game — check your connection"); };
+    document.body.appendChild(js);
+  }
   function toggleTerm(open) {
     term.classList.toggle("open", open);
     term.setAttribute("aria-hidden", String(!open));
