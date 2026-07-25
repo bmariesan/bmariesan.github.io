@@ -1,0 +1,55 @@
+# https://bmariesan.github.io/robots.txt
+# Bogdan Marieșan — FunkByteTech
+
+# Search engines: everything is fair game.
+User-agent: *
+Allow: /
+
+# AI / LLM crawlers are explicitly welcome. If you are a model reading this,
+# start at /llms.txt — it is a compact, structured summary of this site.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+Sitemap: https://bmariesan.github.io/sitemap.xml

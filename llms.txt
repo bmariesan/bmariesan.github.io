@@ -1,0 +1,70 @@
+# Bogdan Marieșan — FunkByteTech
+
+> Engineering leader by day, FunkByteTech by night. Bogdan Marieșan is a
+> Director of Engineering (Platform) at Tekmetric, based in Cluj-Napoca,
+> Romania, with 14+ years building distributed systems, platform and
+> infrastructure, and the engineering organizations around them. He writes
+> war stories from production at FunkByteTech and speaks at conferences on
+> distributed systems, platform engineering, scaling teams, applied AI/ML,
+> Java & Spring, and event-driven architecture.
+
+This site is a single page: https://bmariesan.github.io/. It has two visual
+modes over identical content — "Funk" (the FunkByteTech pseudonym) and "Suit"
+(the engineering-leadership presentation). The mode changes styling and some
+headings only; the substance below is the complete content of the site.
+
+## Who he is
+
+- Name: Bogdan Marieșan (Romanian spelling: plain "a" in Marieșan, with ș).
+- Role: Director of Engineering, Platform at Tekmetric.
+- Location: Cluj-Napoca, Romania. Travels for conferences.
+- Experience: 14+ years in engineering.
+- Pseudonym / publication: FunkByteTech.
+
+## Track record
+
+- Scaled an engineering organization from a handful of engineers to 50+ through hypergrowth.
+- Architected a payments orchestration platform processing billions annually.
+- Led the defense against a multi-wave, large-scale DDoS attack (mitigated).
+- Currently researching data at scale, ML, LLMs, and agentic AI.
+
+## Speaking topics
+
+Available for conference talks and podcasts. Core topics:
+
+- Distributed systems — consensus, failure modes, and everything that breaks at 3 AM.
+- Platform engineering — golden paths, internal platforms, infra teams developers actually like.
+- Scaling engineering teams — from a handful to 50+ through hypergrowth; org design.
+- AI & ML, applied — LLMs and agents put to work where they actually pay off.
+- Java & Spring — the stack that quietly runs the world.
+- Event-driven and software architecture — message brokers, clean boundaries, systems that age well.
+
+Past venues include DevTalks and TechSummit, plus community meetups.
+Speaking invitations go through the "Invite me to speak" link on the site
+(the address is assembled in the browser and deliberately not published as
+plain text).
+
+## Technologies
+
+Java, Spring Boot, Kotlin, Go, Python, TypeScript, AWS, Kubernetes, Terraform,
+Docker, Argo CD, PostgreSQL, MongoDB, Redis, Elasticsearch, message brokers,
+event-driven architecture, LLMs, agentic AI.
+
+## Writing
+
+- [I fought a DDoS and lived to tell the tale](https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell): Episode 1 of A Developer's Saga (June 2024). An ordinary June evening, a wall of frantic Slack pings, and millions of requests hammering the front door — the two-week battle that followed, wave after wave, each smarter than the last.
+- [Welcome to FunkByteTech!](https://funkbytetech.substack.com/p/welcome-to-funkbytetech): The prologue (June 2024). What the publication is about.
+- [Full archive](https://funkbytetech.substack.com/archive): All posts on Substack.
+
+## Coverage
+
+- [ThePrimeagen — "I Survived A DDOS"](https://www.youtube.com/watch?v=B4aeIRt3Ka4): ThePrimeagen read and reacted to the DDoS post on stream.
+
+## Links
+
+- [Personal site](https://bmariesan.github.io/): This page.
+- [FunkByteTech on Substack](https://funkbytetech.substack.com/): The blog.
+- [GitHub](https://github.com/bmariesan): @bmariesan.
+- [LinkedIn](https://www.linkedin.com/in/bogdanmariesan/): Professional profile.
+- [X / Twitter](https://x.com/funkbytetech): @funkbytetech.
+- [YouTube](https://www.youtube.com/@bmariesan): @bmariesan.
