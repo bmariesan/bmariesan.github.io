@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="en" data-mode="funk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bogdan Marieșan × FunkByteTech</title>
+<script>
+  /* engineering leader by day, FunkByteTech by night — literally.
+     Manual toggle (saved) always wins over the time-of-day default. */
+  (function () {
+    try {
+      var saved = localStorage.getItem("fbt-mode");
+      var h = new Date().getHours();
+      document.documentElement.dataset.mode = saved || (h >= 9 && h < 18 ? "suit" : "funk");
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ---------- design tokens: two skins, one skeleton ---------- */
+  :root {
+    --ease-spring: cubic-bezier(.22, 1.4, .36, 1);
+  }
+  :root[data-mode="funk"] {
+    --bg: #08010f;
+    --bg-soft: #10041f;
+    --panel: rgba(255, 255, 255, .045);
+    --panel-border: rgba(255, 46, 196, .35);
+    --text: #f4f0ff;
+    --muted: #9d8fc0;
+    --accent: #ff2ec4;
+    --accent-2: #00e5ff;
+    --accent-3: #c8ff3e;
+    --font-display: "JetBrains Mono", monospace;
+    --font-body: "JetBrains Mono", monospace;
+    --radius: 6px;
+    --glow: 0 0 24px rgba(255, 46, 196, .25);
+  }
+  :root[data-mode="suit"] {
+    --bg: #0d0e11;
+    --bg-soft: #121419;
+    --panel: #15171d;
+    --panel-border: rgba(255, 255, 255, .09);
+    --text: #eceef2;
+    --muted: #99a1af;
+    --accent: #5b8dff;
+    --accent-2: #5b8dff;
+    --accent-3: #e8b45a;
+    --font-display: "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+    --radius: 14px;
+    --glow: none;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    overflow-x: hidden;
+    transition: background .4s ease;
+  }
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  /* mode-scoped content */
+  [data-mode="funk"] .suit-only { display: none !important; }
+  [data-mode="suit"] .funk-only { display: none !important; }
+
+  /* ---------- header ---------- */
+  header {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 28px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    border-bottom: 1px solid var(--panel-border);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: .06em; }
+  .logo .px {
+    width: 22px; height: 22px; flex: none;
+    background:
+      conic-gradient(from 90deg at 50% 50%, var(--accent) 0 25%, var(--accent-2) 0 50%, var(--accent-3) 0 75%, var(--accent) 0);
+    image-rendering: pixelated;
+    border-radius: 4px;
+    box-shadow: var(--glow);
+  }
+  [data-mode="suit"] .logo .px { background: var(--accent); border-radius: 6px; }
+
+  .mode-toggle {
+    display: flex; gap: 0; border: 1px solid var(--panel-border); border-radius: 999px; overflow: hidden;
+    font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: .12em;
+  }
+  .mode-toggle button {
+    all: unset; cursor: pointer; padding: 8px 18px; color: var(--muted);
+    transition: background .25s, color .25s;
+  }
+  .mode-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+  .mode-toggle button:hover:not([aria-pressed="true"]) { color: var(--text); }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative; min-height: 100svh;
+    display: grid; place-items: center; text-align: center;
+    padding: 120px 24px 80px;
+    isolation: isolate;
+  }
+  #fx {
+    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+  }
+  .hero::after { /* CRT scanlines — funk only */
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.22) 3px 4px);
+    opacity: 0; transition: opacity .5s;
+  }
+  [data-mode="funk"] .hero::after { opacity: 1; }
+  .hero-inner { max-width: 980px; }
+
+  .kicker {
+    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--accent-2); margin-bottom: 22px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 9vw, 108px);
+    line-height: .98; letter-spacing: -.02em; font-weight: 900;
+    margin-bottom: 26px;
+  }
+  [data-mode="funk"] h1 {
+    text-transform: uppercase;
+    text-shadow: 3px 0 var(--accent-2), -3px 0 var(--accent);
+    animation: glitch 4s infinite steps(1);
+  }
+  @keyframes glitch {
+    0%, 92%, 100% { text-shadow: 3px 0 var(--accent-2), -3px 0 var(--accent); }
+    93% { text-shadow: -5px 0 var(--accent-2), 5px 2px var(--accent); transform: translateX(2px); }
+    94% { text-shadow: 4px -2px var(--accent-2), -4px 0 var(--accent); transform: translateX(-2px); }
+    95% { transform: none; }
+  }
+  .tagline { font-size: clamp(16px, 2.2vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 34px; }
+  .tagline strong { color: var(--text); font-weight: 600; }
+
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .04em;
+    padding: 13px 26px; border-radius: var(--radius); cursor: pointer; text-decoration: none;
+    border: 1px solid var(--accent); color: var(--bg); background: var(--accent);
+    box-shadow: var(--glow);
+    transition: transform .25s var(--ease-spring), box-shadow .25s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.02); }
+  .btn.ghost { background: transparent; color: var(--text); border-color: var(--panel-border); box-shadow: none; }
+
+  .scroll-hint {
+    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .3em; color: var(--muted);
+    animation: bob 2.2s ease-in-out infinite;
+  }
+  @keyframes bob { 50% { transform: translate(-50%, 8px); } }
+
+  /* ---------- bento ---------- */
+  .bento-section { max-width: 1180px; margin: 0 auto; padding: 90px 24px 120px; }
+  .section-label {
+    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 34px;
+  }
+  .bento {
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 150px;
+  }
+  .card {
+    position: relative; overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 26px;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+    transition: border-color .3s, box-shadow .3s, transform .15s ease-out, background .4s;
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .card:hover { border-color: var(--accent); box-shadow: var(--glow); }
+  [data-mode="suit"] .card:hover { box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+
+  .card .tag {
+    position: absolute; top: 22px; left: 26px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--accent-2);
+  }
+  .card h3 { font-family: var(--font-display); font-size: 21px; font-weight: 800; line-height: 1.25; }
+  .card p { font-size: 14px; color: var(--muted); }
+  .card .big {
+    font-family: var(--font-display); font-weight: 900; line-height: 1;
+    font-size: clamp(48px, 5.5vw, 76px);
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .card.wide { grid-column: span 2; }
+  .card.tall { grid-row: span 2; }
+
+  /* ---------- writing / posts ---------- */
+  .bento-section.writing { padding-bottom: 10px; }
+  .posts-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 34px; gap: 16px; }
+  .posts-head .section-label { margin: 0; }
+  .archive-link {
+    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .14em;
+    color: var(--accent); text-decoration: none; white-space: nowrap;
+  }
+  .archive-link:hover { text-decoration: underline; }
+  .posts { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+  .card.post {
+    text-decoration: none; color: inherit;
+    justify-content: space-between; min-height: 240px; grid-row: auto;
+  }
+  .card.post .meta {
+    display: flex; justify-content: space-between; gap: 12px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--accent-2); margin-bottom: 14px;
+  }
+  .card.post .snippet { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .card.post .read {
+    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .14em;
+    color: var(--accent); margin-top: 18px;
+  }
+  .card.post.featured { grid-column: span 2; }
+  .card.post.featured h3 { font-size: clamp(24px, 2.6vw, 32px); }
+
+  /* ---------- speaking ---------- */
+  .speak-intro { max-width: 760px; color: var(--muted); font-size: clamp(15px, 1.9vw, 18px); margin-bottom: 38px; }
+  .speak-intro strong { color: var(--text); }
+  .topics { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+  .card.topic { min-height: 175px; padding-top: 54px; }
+  .card.topic h3 { font-size: 19px; }
+  .speak-cta { display: flex; gap: 14px; margin-top: 42px; flex-wrap: wrap; }
+  .contact-line {
+    margin-top: 20px; font-family: "JetBrains Mono", monospace; font-size: 13px;
+    letter-spacing: .06em; color: var(--muted);
+  }
+  .contact-line a { color: var(--accent); text-decoration: none; }
+  .contact-line a:hover { text-decoration: underline; }
+
+  .marquee {
+    overflow: hidden; padding: 16px 0; margin-top: 30px;
+    border-block: 1px solid var(--panel-border);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+  }
+  .marquee-track {
+    display: flex; width: max-content;
+    animation: marquee 36s linear infinite;
+    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--muted); white-space: nowrap;
+  }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font-family: "JetBrains Mono", monospace; font-size: 12px; padding: 5px 12px;
+    border: 1px solid var(--panel-border); border-radius: 999px; color: var(--text);
+  }
+  .pill.hot { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- status page parody ---------- */
+  .status-banner {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .16em;
+    border: 1px solid var(--panel-border); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 16px; background: var(--panel);
+  }
+  .status-banner .dot { width: 10px; height: 10px; border-radius: 50%; background: #3dff8e; box-shadow: 0 0 12px #3dff8e; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .status-banner .uptime { margin-left: auto; color: var(--muted); }
+  .incidents { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .incident {
+    display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap;
+    border: 1px solid var(--panel-border); border-radius: var(--radius);
+    padding: 14px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; background: var(--panel);
+  }
+  .incident .when { color: var(--muted); min-width: 110px; }
+  .incident .what { flex: 1; min-width: 220px; }
+  .incident a { color: var(--accent); text-decoration: none; }
+  .badge { font-size: 11px; letter-spacing: .14em; padding: 3px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .badge.ok { color: #3dff8e; border-color: #3dff8e; }
+  .badge.warn { color: var(--accent-3); border-color: var(--accent-3); }
+  .badge.info { color: var(--accent-2); border-color: var(--accent-2); }
+  .telemetry { border: 1px dashed var(--panel-border); border-radius: var(--radius); padding: 16px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .telemetry .tel-label { color: var(--accent); letter-spacing: .2em; font-size: 11px; margin-bottom: 10px; }
+  #gh-feed div { color: var(--muted); padding: 3px 0; }
+  #gh-feed b { color: var(--text); font-weight: 700; }
+
+  /* ---------- featured-on (Prime reaction) ---------- */
+  .featured-on {
+    margin-top: 16px; padding: 26px;
+    border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--panel);
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 26px; align-items: center;
+  }
+  .featured-on .video { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: calc(var(--radius)); }
+  .feat-label { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .24em; color: var(--accent-3); margin-bottom: 12px; }
+  .featured-on h3 { font-family: var(--font-display); font-size: 22px; margin-bottom: 10px; }
+  .featured-on p { color: var(--muted); font-size: 14px; }
+  .featured-on a { color: var(--accent); text-decoration: none; }
+
+  /* ---------- hidden terminal ---------- */
+  #term {
+    position: fixed; inset: 0 0 auto 0; z-index: 200;
+    background: rgba(5, 1, 12, .97); border-bottom: 2px solid var(--accent);
+    max-height: 46vh; display: flex; flex-direction: column;
+    padding: 18px 22px; font-family: "JetBrains Mono", monospace; font-size: 13px;
+    transform: translateY(-100%); transition: transform .35s var(--ease-spring);
+  }
+  #term.open { transform: none; }
+  #term-out { overflow-y: auto; white-space: pre-wrap; color: var(--text); margin-bottom: 10px; }
+  #term-out .c { color: var(--accent-2); }
+  .term-line { display: flex; gap: 10px; }
+  .term-line .ps1 { color: var(--accent); white-space: nowrap; }
+  #term-in { flex: 1; background: none; border: none; outline: none; color: var(--text); font: inherit; caret-color: var(--accent); }
+
+  /* ---------- MAXIMUM FUNK ---------- */
+  html.max-funk .hero, html.max-funk .card, html.max-funk header { animation: rainbow 1.2s linear infinite; }
+  @keyframes rainbow { to { filter: hue-rotate(360deg); } }
+  #toast {
+    position: fixed; left: 50%; bottom: 30px; z-index: 300; pointer-events: none;
+    transform: translate(-50%, 200%);
+    background: var(--bg-soft); border: 2px solid var(--accent-3); border-radius: var(--radius);
+    padding: 16px 26px; font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .08em;
+    transition: transform .4s var(--ease-spring); box-shadow: 0 0 30px rgba(200, 255, 62, .3);
+  }
+  #toast.show { transform: translate(-50%, 0); }
+  .term-hint { display: block; margin-top: 16px; font-size: 10px; letter-spacing: .24em; color: var(--muted); opacity: .65; }
+
+  footer {
+    border-top: 1px solid var(--panel-border);
+    padding: 44px 24px; text-align: center;
+    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .12em; color: var(--muted);
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  .socials { display: flex; justify-content: center; gap: 14px; margin-bottom: 24px; }
+  .socials a {
+    display: inline-flex; padding: 12px; color: var(--muted);
+    border: 1px solid var(--panel-border); border-radius: 999px;
+    transition: color .25s, border-color .25s, transform .25s var(--ease-spring), box-shadow .25s;
+  }
+  .socials a:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--glow); }
+  .socials svg { width: 19px; height: 19px; fill: currentColor; }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s var(--ease-spring); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 140px; }
+    .posts { grid-template-columns: 1fr; }
+    .card.post.featured { grid-column: auto; }
+    .topics { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="px"></span>
+    <span class="funk-only">FUNKBYTETECH</span>
+    <span class="suit-only">BOGDAN&nbsp;MARIEȘAN</span>
+  </div>
+  <nav class="mode-toggle" aria-label="Site personality">
+    <button id="btn-funk" aria-pressed="true">FUNK</button>
+    <button id="btn-suit" aria-pressed="false">SUIT</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <canvas id="fx"></canvas>
+  <div class="hero-inner">
+    <p class="kicker funk-only">// a developer's saga</p>
+    <p class="kicker suit-only">Engineering leadership · Platform &amp; infrastructure</p>
+
+    <h1 class="funk-only">Funk<br>Byte<br>Tech</h1>
+    <h1 class="suit-only">Bogdan Marieșan</h1>
+
+    <p class="tagline funk-only"><strong>Engineering leader by day. FunkByteTech by night.</strong><br>Subscribe now and become 10× cooler. True story.</p>
+    <p class="tagline suit-only"><strong>Director of Engineering, Platform @ Tekmetric.</strong><br>14+ years building scalable platforms and the teams behind them — from Cluj-Napoca to billions in payments.</p>
+
+    <div class="cta-row">
+      <a class="btn funk-only" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">Read the saga →</a>
+      <a class="btn suit-only" href="https://github.com/bmariesan" target="_blank" rel="noopener">GitHub →</a>
+      <a class="btn ghost funk-only" href="#writing">The saga so far ↓</a>
+      <a class="btn ghost suit-only" href="#writing">Selected writing ↓</a>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<section class="bento-section writing" id="writing">
+  <div class="posts-head">
+    <p class="section-label funk-only">// dispatches from the saga</p>
+    <p class="section-label suit-only">Writing</p>
+    <a class="archive-link" href="https://funkbytetech.substack.com/archive" target="_blank" rel="noopener">full archive →</a>
+  </div>
+  <div class="posts" id="posts"></div>
+
+  <div class="featured-on reveal">
+    <div>
+      <p class="feat-label">AS SEEN ON THE INTERNET</p>
+      <h3 class="funk-only">ThePrimeagen read the saga. On stream.</h3>
+      <h3 class="suit-only">Featured: ThePrimeagen reacts to Episode 01</h3>
+      <p>"I Survived A DDOS" — the DDoS war story got the full reaction treatment. <a href="https://www.youtube.com/watch?v=B4aeIRt3Ka4" target="_blank" rel="noopener">Watch on YouTube →</a></p>
+    </div>
+    <iframe class="video" src="https://www.youtube-nocookie.com/embed/B4aeIRt3Ka4" title="ThePrimeagen — I Survived A DDOS" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  </div>
+</section>
+
+<section class="bento-section" id="work">
+  <p class="section-label funk-only">// loot collected so far</p>
+  <p class="section-label suit-only">Track record</p>
+
+  <div class="bento">
+    <article class="card reveal">
+      <span class="tag">Experience</span>
+      <div class="big"><span data-count="14">0</span>+</div>
+      <p>years in engineering</p>
+    </article>
+
+    <article class="card reveal">
+      <span class="tag">Scale</span>
+      <div class="big"><span data-count="50">0</span>+</div>
+      <p>engineers scaled through hypergrowth</p>
+    </article>
+
+    <article class="card wide reveal">
+      <span class="tag">Payments</span>
+      <div class="big">$B+</div>
+      <p>processed annually by a payments orchestration platform I architected</p>
+    </article>
+
+    <article class="card wide reveal">
+      <span class="tag">Arsenal</span>
+      <div class="pills">
+        <span class="pill">Java</span><span class="pill">Go</span><span class="pill">Kotlin</span>
+        <span class="pill">AWS</span><span class="pill">Kubernetes</span><span class="pill">Terraform</span>
+        <span class="pill">PostgreSQL</span><span class="pill hot">LLMs</span><span class="pill hot">Agentic AI</span>
+      </div>
+    </article>
+
+    <article class="card reveal">
+      <span class="tag">Base</span>
+      <h3>Cluj-Napoca, RO</h3>
+      <p>travels well for good conferences</p>
+    </article>
+
+    <article class="card reveal">
+      <span class="tag">Now</span>
+      <h3 class="funk-only">Teaching robots to funk</h3>
+      <h3 class="suit-only">Data at scale, ML &amp; LLMs</h3>
+      <p>research &amp; applied agentic AI</p>
+    </article>
+  </div>
+</section>
+
+<section class="bento-section" id="status">
+  <p class="section-label funk-only">// system status</p>
+  <p class="section-label suit-only">Status</p>
+
+  <div class="status-banner">
+    <span class="dot"></span>
+    <span class="funk-only">ALL SYSTEMS FUNKTIONAL</span>
+    <span class="suit-only">ALL SYSTEMS OPERATIONAL</span>
+    <span class="uptime">UPTIME: 14+ YEARS · 0 PERMANENT OUTAGES</span>
+  </div>
+
+  <div class="incidents">
+    <div class="incident reveal">
+      <span class="when">2024-06</span>
+      <span class="what">Multi-wave DDoS attack, millions of requests — <a href="https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell" target="_blank" rel="noopener">read the post-mortem →</a></span>
+      <span class="badge ok">MITIGATED</span>
+    </div>
+    <div class="incident reveal">
+      <span class="when">2021 → now</span>
+      <span class="what">Hypergrowth scaling event — engineering org grew from a handful to 50+</span>
+      <span class="badge info">ABSORBED</span>
+    </div>
+    <div class="incident reveal">
+      <span class="when">ongoing</span>
+      <span class="what">Payments orchestration platform — billions flowing annually</span>
+      <span class="badge ok">OPERATIONAL</span>
+    </div>
+    <div class="incident reveal">
+      <span class="when">ongoing</span>
+      <span class="what">Data at scale, ML &amp; agentic AI research</span>
+      <span class="badge warn">IN&nbsp;PROGRESS</span>
+    </div>
+  </div>
+
+  <div class="telemetry reveal">
+    <p class="tel-label">LIVE TELEMETRY · github.com/bmariesan</p>
+    <div id="gh-feed">establishing uplink…</div>
+  </div>
+</section>
+
+<section class="bento-section" id="speaking">
+  <p class="section-label funk-only">// grab the mic</p>
+  <p class="section-label suit-only">Speaking</p>
+
+  <p class="speak-intro funk-only"><strong>I talk. A lot.</strong> Preferably on stages — DevTalks, TechSummit, and anywhere else with a mic and a distributed system worth complaining about. These are my favorite rants:</p>
+  <p class="speak-intro suit-only"><strong>Conference speaker</strong> — DevTalks, TechSummit, and community meetups. Talks that turn production war stories into practical lessons on architecture, platforms, and people. Topics I cover:</p>
+
+  <div class="topics">
+    <article class="card topic reveal">
+      <span class="tag">01</span>
+      <h3>Distributed Systems</h3>
+      <p>consensus, failure modes, and everything that breaks at 3 AM</p>
+    </article>
+    <article class="card topic reveal">
+      <span class="tag">02</span>
+      <h3>Platform Engineering</h3>
+      <p>golden paths, internal platforms, and infra teams developers actually like</p>
+    </article>
+    <article class="card topic reveal">
+      <span class="tag">03</span>
+      <h3>Scaling Engineering Teams</h3>
+      <p>from a handful to 50+ through hypergrowth — org design without the drama</p>
+    </article>
+    <article class="card topic reveal">
+      <span class="tag">04</span>
+      <h3>AI &amp; ML, Applied</h3>
+      <p>LLMs and agents put to work where they actually pay off</p>
+    </article>
+    <article class="card topic reveal">
+      <span class="tag">05</span>
+      <h3>Java &amp; Spring</h3>
+      <p>a love letter to the stack that quietly runs the world</p>
+    </article>
+    <article class="card topic reveal">
+      <span class="tag">06</span>
+      <h3>Event-Driven &amp; Software Architecture</h3>
+      <p>message brokers, clean boundaries, and systems that age well</p>
+    </article>
+  </div>
+
+  <div class="speak-cta">
+    <a class="btn" id="speak-cta-btn" href="#speaking">Invite me to speak →</a>
+    <a class="btn ghost funk-only" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">Or just read the saga</a>
+    <a class="btn ghost suit-only" href="https://github.com/bmariesan" target="_blank" rel="noopener">See my work on GitHub</a>
+  </div>
+  <p class="contact-line">
+    Prefer plain email? <span id="mail-text">funk [dot] byte [dot] tech [at] gmail [dot] com</span>
+  </p>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>JAVA&nbsp;◆&nbsp;SPRING BOOT&nbsp;◆&nbsp;KOTLIN&nbsp;◆&nbsp;GO&nbsp;◆&nbsp;PYTHON&nbsp;◆&nbsp;TYPESCRIPT&nbsp;◆&nbsp;AWS&nbsp;◆&nbsp;KUBERNETES&nbsp;◆&nbsp;TERRAFORM&nbsp;◆&nbsp;DOCKER&nbsp;◆&nbsp;ARGO CD&nbsp;◆&nbsp;POSTGRESQL&nbsp;◆&nbsp;MONGODB&nbsp;◆&nbsp;REDIS&nbsp;◆&nbsp;ELASTICSEARCH&nbsp;◆&nbsp;MESSAGE BROKERS&nbsp;◆&nbsp;EVENT-DRIVEN&nbsp;◆&nbsp;LLMS&nbsp;◆&nbsp;AGENTIC AI&nbsp;◆&nbsp;</span>
+    <span>JAVA&nbsp;◆&nbsp;SPRING BOOT&nbsp;◆&nbsp;KOTLIN&nbsp;◆&nbsp;GO&nbsp;◆&nbsp;PYTHON&nbsp;◆&nbsp;TYPESCRIPT&nbsp;◆&nbsp;AWS&nbsp;◆&nbsp;KUBERNETES&nbsp;◆&nbsp;TERRAFORM&nbsp;◆&nbsp;DOCKER&nbsp;◆&nbsp;ARGO CD&nbsp;◆&nbsp;POSTGRESQL&nbsp;◆&nbsp;MONGODB&nbsp;◆&nbsp;REDIS&nbsp;◆&nbsp;ELASTICSEARCH&nbsp;◆&nbsp;MESSAGE BROKERS&nbsp;◆&nbsp;EVENT-DRIVEN&nbsp;◆&nbsp;LLMS&nbsp;◆&nbsp;AGENTIC AI&nbsp;◆&nbsp;</span>
+  </div>
+</div>
+
+<footer>
+  <div class="socials">
+    <a aria-label="GitHub" title="GitHub" href="https://github.com/bmariesan" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18.92-.26 1.9-.38 2.88-.39.98.01 1.96.13 2.88.39 2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+    </a>
+    <a aria-label="LinkedIn" title="LinkedIn" href="https://www.linkedin.com/in/bogdanmariesan/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+    </a>
+    <a aria-label="X (Twitter)" title="X — @funkbytetech" href="https://x.com/funkbytetech" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
+    </a>
+    <a aria-label="YouTube" title="YouTube" href="https://www.youtube.com/@bmariesan" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
+    </a>
+    <a aria-label="Substack" title="Substack — FunkByteTech" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.54 8.24H1.46V5.41h21.08v2.83zM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46zM22.54 0H1.46v2.84h21.08V0z"/></svg>
+    </a>
+  </div>
+  <span class="funk-only">MADE WITH ⚡ AND QUESTIONABLE BASS LINES</span>
+  <span class="suit-only">© 2026 Bogdan Marieșan</span>
+  <span class="term-hint">PRESS ~ FOR TERMINAL&nbsp;&nbsp;·&nbsp;&nbsp;↑ ↑ ↓ ↓ ← → ← → B A</span>
+</footer>
+
+<div id="term" aria-hidden="true">
+  <div id="term-out"></div>
+  <div class="term-line">
+    <span class="ps1">guest@funkbyte:~$</span>
+    <input id="term-in" autocomplete="off" spellcheck="false" aria-label="terminal input">
+  </div>
+</div>
+<div id="toast">🏆 ACHIEVEMENT UNLOCKED — You are now 10× cooler. True story.</div>
+
+<script>
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- mode flip with View Transitions ---------- */
+  function setMode(mode) {
+    const apply = () => {
+      root.dataset.mode = mode;
+      document.getElementById("btn-funk").setAttribute("aria-pressed", mode === "funk");
+      document.getElementById("btn-suit").setAttribute("aria-pressed", mode === "suit");
+    };
+    if (document.startViewTransition && !reduced) document.startViewTransition(apply);
+    else apply();
+    try { localStorage.setItem("fbt-mode", mode); } catch (e) {}
+  }
+  document.getElementById("btn-funk").onclick = () => setMode("funk");
+  document.getElementById("btn-suit").onclick = () => setMode("suit");
+  /* sync the toggle with the auto-picked mode (suit by day, funk by night) */
+  document.getElementById("btn-funk").setAttribute("aria-pressed", root.dataset.mode === "funk");
+  document.getElementById("btn-suit").setAttribute("aria-pressed", root.dataset.mode === "suit");
+
+  /* ---------- contact ----------
+     The address is assembled at runtime and never appears as a
+     scrapable string in the page source. The HTML carries only a
+     human-readable decoy, which is swapped for a real link below. */
+  const AT = String.fromCharCode(64), DOT = String.fromCharCode(46);
+  const mailAddr = () => ["funk", "byte", "tech"].join(DOT) + AT + ["gmail", "com"].join(DOT);
+  const mailHref = subject => "mailto:" + mailAddr() + "?subject=" + encodeURIComponent(subject);
+
+  const mailText = document.getElementById("mail-text");
+  if (mailText) {
+    const a = document.createElement("a");
+    a.textContent = mailAddr();
+    a.href = mailHref("Hello from FunkByteTech");
+    mailText.replaceWith(a);
+  }
+
+  const speakBtn = document.getElementById("speak-cta-btn");
+  /* wire the href only on real intent, so a page-load scrape sees nothing */
+  const wireSpeak = () => { speakBtn.href = mailHref("Speaking invitation"); };
+  ["pointerenter", "focus"].forEach(ev => speakBtn.addEventListener(ev, wireSpeak));
+  speakBtn.addEventListener("click", e => { e.preventDefault(); location.href = mailHref("Speaking invitation"); });
+
+  /* ---------- blog posts ----------
+     ADD NEW POSTS AT THE TOP of this list — the first one is
+     automatically featured (bigger card). Each entry needs:
+     tag, date, title, snippet, url. That's it. */
+  const POSTS = [
+    {
+      tag: "Episode 01",
+      date: "Jun 2024",
+      title: "I fought a DDoS and lived to tell the tale",
+      snippet: "An ordinary June evening, a wall of frantic Slack pings, and millions of requests hammering the front door. The two-week battle that followed — wave after wave, each smarter than the last.",
+      url: "https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell"
+    },
+    {
+      tag: "Prologue",
+      date: "Jun 2024",
+      title: "Welcome to FunkByteTech!",
+      snippet: "Hello, friends and tech enthusiasts! What this saga is about — and how subscribing makes you 10× cooler. True story.",
+      url: "https://funkbytetech.substack.com/p/welcome-to-funkbytetech"
+    }
+  ];
+  document.getElementById("posts").innerHTML = POSTS.map((p, i) => `
+    <a class="card post reveal${i === 0 ? " featured" : ""}" href="${p.url}" target="_blank" rel="noopener">
+      <span class="meta"><span>${p.tag}</span><span>${p.date}</span></span>
+      <div>
+        <h3>${p.title}</h3>
+        <p class="snippet">${p.snippet}</p>
+      </div>
+      <span class="read">READ ON SUBSTACK →</span>
+    </a>`).join("");
+
+  /* ---------- hero canvas: pixel storm (funk) / calm flow (suit) ---------- */
+  const canvas = document.getElementById("fx");
+  const ctx = canvas.getContext("2d");
+  let W, H, t = 0;
+  const mouse = { x: -9999, y: -9999 };
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = canvas.width = r.width * devicePixelRatio;
+    H = canvas.height = r.height * devicePixelRatio;
+  }
+  resize();
+  addEventListener("resize", resize);
+  addEventListener("mousemove", e => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) * devicePixelRatio;
+    mouse.y = (e.clientY - r.top) * devicePixelRatio;
+  });
+
+  const FUNK_COLORS = ["#ff2ec4", "#00e5ff", "#c8ff3e"];
+
+  function drawFunk() {
+    ctx.clearRect(0, 0, W, H);
+    const cell = 18 * devicePixelRatio;
+    const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+    for (let j = 0; j < rows; j++) {
+      const glitch = Math.sin(t * 0.9 + j * 13.7) > 0.997 ? cell * 2 : 0;
+      for (let i = 0; i < cols; i++) {
+        const x = i * cell + glitch, y = j * cell;
+        const dx = x - mouse.x, dy = y - mouse.y;
+        const boost = Math.max(0, 1 - Math.hypot(dx, dy) / (260 * devicePixelRatio));
+        let v = Math.sin(i * 0.35 + t) * Math.cos(j * 0.28 - t * 0.6) + boost * 1.6;
+        const th = root.classList.contains("max-funk") ? 0.5 : 0.82;
+        if (v > th) {
+          ctx.globalAlpha = Math.min(0.85, (v - th) * 1.8 + boost * 0.4);
+          ctx.fillStyle = FUNK_COLORS[(i + j) % 3];
+          ctx.fillRect(x, y, cell - 3 * devicePixelRatio, cell - 3 * devicePixelRatio);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawSuit() {
+    ctx.clearRect(0, 0, W, H);
+    const lines = 22;
+    ctx.lineWidth = devicePixelRatio;
+    for (let j = 0; j < lines; j++) {
+      const baseY = (H / (lines + 1)) * (j + 1);
+      ctx.strokeStyle = "rgba(91,141,255," + (0.04 + 0.05 * Math.sin(j * 0.6 + t * 0.4) ** 2) + ")";
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 8 * devicePixelRatio) {
+        const dx = x - mouse.x, dy = baseY - mouse.y;
+        const push = Math.max(0, 1 - Math.hypot(dx, dy) / (300 * devicePixelRatio)) * 40 * devicePixelRatio;
+        const y = baseY
+          + Math.sin(x * 0.0016 + t * 0.5 + j * 0.8) * 24 * devicePixelRatio
+          + Math.sin(x * 0.004 - t * 0.3 + j) * 10 * devicePixelRatio
+          - push * Math.sign(dy || 1);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function loop() {
+    t += 0.02;
+    root.dataset.mode === "funk" ? drawFunk() : drawSuit();
+    if (!reduced) requestAnimationFrame(loop);
+  }
+  loop();
+
+  /* ---------- reveal + count-up on scroll ---------- */
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("in");
+      e.target.querySelectorAll("[data-count]").forEach(el => {
+        const target = +el.dataset.count, start = performance.now();
+        const tick = now => {
+          const p = Math.min(1, (now - start) / 1200);
+          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      io.unobserve(e.target);
+    }
+  }, { threshold: 0.25 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  /* ---------- card tilt ---------- */
+  if (!reduced) document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("mousemove", e => {
+      const r = card.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
+      const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
+      card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    card.addEventListener("mouseleave", () => card.style.transform = "");
+  });
+
+  /* ---------- live telemetry: recent public GitHub activity ---------- */
+  const ghFeed = document.getElementById("gh-feed");
+  fetch("https://api.github.com/users/bmariesan/events/public")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(events => {
+      const lines = [];
+      for (const e of events) {
+        if (lines.length >= 4) break;
+        const repo = e.repo.name.replace("bmariesan/", "");
+        const d = new Date(e.created_at).toISOString().slice(0, 10);
+        let msg = null;
+        if (e.type === "PushEvent") msg = `pushed ${e.payload.commits ? e.payload.commits.length : 1} commit(s) to <b>${repo}</b>`;
+        else if (e.type === "CreateEvent") msg = `created ${e.payload.ref_type} in <b>${repo}</b>`;
+        else if (e.type === "WatchEvent") msg = `starred <b>${e.repo.name}</b>`;
+        else if (e.type === "PullRequestEvent") msg = `${e.payload.action} a pull request in <b>${repo}</b>`;
+        else if (e.type === "IssuesEvent") msg = `${e.payload.action} an issue in <b>${repo}</b>`;
+        if (msg) lines.push(`<div>[${d}] ${msg}</div>`);
+      }
+      ghFeed.innerHTML = lines.join("") || "<div>quiet on the surface — deep work happening in private repos 🤫</div>";
+    })
+    .catch(() => ghFeed.innerHTML = "<div>telemetry temporarily offline (rate limit) — retry later</div>");
+
+  /* ---------- hidden terminal (press ~) ---------- */
+  const term = document.getElementById("term");
+  const termIn = document.getElementById("term-in");
+  const termOut = document.getElementById("term-out");
+  let termBooted = false;
+  const tprint = (txt, cls) => {
+    termOut.insertAdjacentHTML("beforeend", `<div${cls ? ` class="${cls}"` : ""}>${txt}</div>`);
+    termOut.scrollTop = termOut.scrollHeight;
+  };
+  const CMDS = {
+    "help": () => tprint("commands: whoami · ls talks/ · cat stack.txt · status · saga · prime · invite · email · funk · suit · clear · exit"),
+    "whoami": () => tprint("Bogdan Marieșan — engineering leader by day, FunkByteTech by night"),
+    "ls talks/": () => tprint("distributed-systems/  platform-engineering/  scaling-teams/  applied-ai/  java-spring/  event-driven-architecture/"),
+    "cat stack.txt": () => tprint("java spring-boot kotlin go python typescript aws kubernetes terraform docker argo-cd postgresql mongodb redis elasticsearch llms agentic-ai"),
+    "status": () => tprint("⬤ all systems funktional · uptime 14+ years · 0 permanent outages"),
+    "saga": () => { window.open("https://funkbytetech.substack.com/", "_blank"); tprint("opening the saga…"); },
+    "prime": () => { window.open("https://www.youtube.com/watch?v=B4aeIRt3Ka4", "_blank"); tprint("opening ThePrimeagen's reaction…"); },
+    "invite": () => { location.href = mailHref("Speaking invitation"); tprint("summoning mail client…"); },
+    "email": () => tprint(mailAddr()),
+    "funk": () => { setMode("funk"); tprint("mode: funk 🕺"); },
+    "suit": () => { setMode("suit"); tprint("mode: suit 👔"); },
+    "clear": () => { termOut.innerHTML = ""; },
+    "exit": () => toggleTerm(false)
+  };
+  function toggleTerm(open) {
+    term.classList.toggle("open", open);
+    term.setAttribute("aria-hidden", String(!open));
+    if (open) {
+      if (!termBooted) { termBooted = true; tprint("FunkByteTech OS v1.0 — type 'help' to get started"); }
+      setTimeout(() => termIn.focus(), 350);
+    }
+  }
+  termIn.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.keyCode !== 13) return;
+    const cmd = termIn.value.trim();
+    termIn.value = "";
+    if (!cmd) return;
+    tprint(`<span class="c">guest@funkbyte:~$</span> ${cmd.replace(/</g, "&lt;")}`);
+    (CMDS[cmd.toLowerCase()] || (() => tprint(`command not found: ${cmd.replace(/</g, "&lt;")} (try 'help')`)))();
+  });
+  document.addEventListener("keydown", e => {
+    if ((e.key === "`" || e.key === "~") && e.target !== termIn) { e.preventDefault(); toggleTerm(!term.classList.contains("open")); }
+    if (e.key === "Escape" && term.classList.contains("open")) toggleTerm(false);
+  });
+
+  /* ---------- Konami code → MAXIMUM FUNK ---------- */
+  const toast = document.getElementById("toast");
+  const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let ki = 0;
+  document.addEventListener("keydown", e => {
+    if (e.target === termIn) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    ki = (k === KONAMI[ki]) ? ki + 1 : (k === KONAMI[0] ? 1 : 0);
+    if (ki === KONAMI.length) { ki = 0; maximumFunk(); }
+  });
+  function maximumFunk() {
+    setMode("funk");
+    root.classList.add("max-funk");
+    toast.classList.add("show");
+    chiptune();
+    setTimeout(() => { root.classList.remove("max-funk"); toast.classList.remove("show"); }, 8000);
+  }
+  function chiptune() {
+    if (reduced) return;
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "square"; o.frequency.value = f;
+        o.connect(g).connect(ac.destination);
+        const t0 = ac.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0.05, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+        o.start(t0); o.stop(t0 + 0.1);
+      });
+    } catch (e) {}
+  }
+</script>
+</body>
+</html>
