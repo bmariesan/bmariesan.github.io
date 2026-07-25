@@ -37,6 +37,8 @@
     --font-body: "JetBrains Mono", monospace;
     --radius: 6px;
     --glow: 0 0 24px rgba(255, 46, 196, .25);
+    --veil: 62%;
+    --card-bg: rgba(14, 3, 26, .93);
   }
   :root[data-mode="suit"] {
     --bg: #0d0e11;
@@ -52,6 +54,8 @@
     --font-body: "Inter", system-ui, sans-serif;
     --radius: 14px;
     --glow: none;
+    --veil: 78%;
+    --card-bg: rgba(21, 23, 29, .96);
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -109,16 +113,39 @@
     padding: 120px 24px 80px;
     isolation: isolate;
   }
-  #fx {
-    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%;
+  /* the canvas is fixed behind the WHOLE page, not just the hero */
+  #fx { position: fixed; inset: 0; z-index: -3; width: 100%; height: 100%; }
+  body::before { /* veil: keeps body copy readable over the live background */
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background: color-mix(in srgb, var(--bg) var(--veil), transparent);
+    transition: background .4s ease;
   }
-  .hero::after { /* CRT scanlines — funk only */
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  body::after { /* CRT scanlines — funk only, full page */
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.22) 3px 4px);
     opacity: 0; transition: opacity .5s;
   }
-  [data-mode="funk"] .hero::after { opacity: 1; }
+  [data-mode="funk"] body::after { opacity: 1; }
+  .hero::before { /* vignette so the pixel storm never fights the headline */
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 70% 60% at 50% 50%,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 88%, transparent) 38%,
+      color-mix(in srgb, var(--bg) 45%, transparent) 62%,
+      transparent 82%);
+  }
   .hero-inner { max-width: 980px; }
+
+  /* prose that sits directly on the live background gets a soft halo
+     so the pixel storm stays decorative and never costs legibility */
+  [data-mode="funk"] .section-label,
+  [data-mode="funk"] .speak-intro,
+  [data-mode="funk"] .tagline,
+  [data-mode="funk"] .kicker,
+  [data-mode="funk"] .posts-head .archive-link,
+  [data-mode="funk"] .contact-line {
+    text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg), 0 2px 6px var(--bg);
+  }
 
   .kicker {
     font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
@@ -153,7 +180,14 @@
     transition: transform .25s var(--ease-spring), box-shadow .25s;
   }
   .btn:hover { transform: translateY(-2px) scale(1.02); }
-  .btn.ghost { background: transparent; color: var(--text); border-color: var(--panel-border); box-shadow: none; }
+  /* ghost buttons sit over the animated hero — keep them legible with an
+     opaque-enough backdrop instead of letting the pixel storm bleed through */
+  .btn.ghost {
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: var(--text); border-color: var(--panel-border); box-shadow: none;
+  }
+  .btn.ghost:hover { background: color-mix(in srgb, var(--bg) 94%, transparent); border-color: var(--accent); }
 
   .scroll-hint {
     position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
@@ -164,6 +198,18 @@
 
   /* ---------- bento ---------- */
   .bento-section { max-width: 1180px; margin: 0 auto; padding: 90px 24px 120px; }
+
+  /* every content block carries its own vignette, so the moving background
+     is barely visible wherever there is content — exactly like the hero
+     headline — and stays vivid in the gaps between sections */
+  .bento-section, footer, .marquee {
+    position: relative;
+    background: radial-gradient(ellipse 82% 72% at 50% 50%,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 94%, transparent) 42%,
+      color-mix(in srgb, var(--bg) 68%, transparent) 72%,
+      transparent 92%);
+  }
   .section-label {
     font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
     color: var(--accent); margin-bottom: 34px;
@@ -171,14 +217,14 @@
   .bento {
     display: grid; gap: 16px;
     grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 150px;
+    grid-auto-rows: minmax(160px, auto);
   }
   .card {
     position: relative; overflow: hidden;
-    background: var(--panel);
+    background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     border: 1px solid var(--panel-border);
     border-radius: var(--radius);
-    padding: 26px;
+    padding: 54px 26px 26px; /* top room reserved for the absolute .tag */
     display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
     transition: border-color .3s, box-shadow .3s, transform .15s ease-out, background .4s;
     transform-style: preserve-3d; will-change: transform;
@@ -195,7 +241,7 @@
   .card p { font-size: 14px; color: var(--muted); }
   .card .big {
     font-family: var(--font-display); font-weight: 900; line-height: 1;
-    font-size: clamp(48px, 5.5vw, 76px);
+    font-size: clamp(44px, 4.2vw, 64px);
     background: linear-gradient(120deg, var(--accent), var(--accent-2));
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
@@ -270,7 +316,7 @@
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
     font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .16em;
     border: 1px solid var(--panel-border); border-radius: var(--radius);
-    padding: 16px 20px; margin-bottom: 16px; background: var(--panel);
+    padding: 16px 20px; margin-bottom: 16px; background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   }
   .status-banner .dot { width: 10px; height: 10px; border-radius: 50%; background: #3dff8e; box-shadow: 0 0 12px #3dff8e; animation: pulse 2s infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
@@ -279,7 +325,7 @@
   .incident {
     display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap;
     border: 1px solid var(--panel-border); border-radius: var(--radius);
-    padding: 14px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; background: var(--panel);
+    padding: 14px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   }
   .incident .when { color: var(--muted); min-width: 110px; }
   .incident .what { flex: 1; min-width: 220px; }
@@ -296,7 +342,7 @@
   /* ---------- featured-on (Prime reaction) ---------- */
   .featured-on {
     margin-top: 16px; padding: 26px;
-    border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--panel);
+    border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--card-bg); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     display: grid; grid-template-columns: 1fr 1.2fr; gap: 26px; align-items: center;
   }
   .featured-on .video { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: calc(var(--radius)); }
@@ -366,6 +412,8 @@
 </head>
 <body>
 
+<canvas id="fx" aria-hidden="true"></canvas>
+
 <header>
   <div class="logo">
     <span class="px"></span>
@@ -379,7 +427,6 @@
 </header>
 
 <section class="hero">
-  <canvas id="fx"></canvas>
   <div class="hero-inner">
     <p class="kicker funk-only">// a developer's saga</p>
     <p class="kicker suit-only">Engineering leadership · Platform &amp; infrastructure</p>
@@ -552,7 +599,7 @@
     <a class="btn ghost suit-only" href="https://github.com/bmariesan" target="_blank" rel="noopener">See my work on GitHub</a>
   </div>
   <p class="contact-line">
-    Prefer plain email? <span id="mail-text">funk [dot] byte [dot] tech [at] gmail [dot] com</span>
+    Prefer plain email? <a id="mail-link" href="#speaking">drop me a line →</a>
   </p>
 </section>
 
@@ -624,19 +671,16 @@
   const mailAddr = () => ["funk", "byte", "tech"].join(DOT) + AT + ["gmail", "com"].join(DOT);
   const mailHref = subject => "mailto:" + mailAddr() + "?subject=" + encodeURIComponent(subject);
 
-  const mailText = document.getElementById("mail-text");
-  if (mailText) {
-    const a = document.createElement("a");
-    a.textContent = mailAddr();
-    a.href = mailHref("Hello from FunkByteTech");
-    mailText.replaceWith(a);
+  /* the address is never rendered on the page — both entry points just
+     open the mail client with it, wired on intent rather than at load */
+  function wireMail(el, subject) {
+    if (!el) return;
+    const set = () => { el.href = mailHref(subject); };
+    ["pointerenter", "focus"].forEach(ev => el.addEventListener(ev, set));
+    el.addEventListener("click", e => { e.preventDefault(); location.href = mailHref(subject); });
   }
-
-  const speakBtn = document.getElementById("speak-cta-btn");
-  /* wire the href only on real intent, so a page-load scrape sees nothing */
-  const wireSpeak = () => { speakBtn.href = mailHref("Speaking invitation"); };
-  ["pointerenter", "focus"].forEach(ev => speakBtn.addEventListener(ev, wireSpeak));
-  speakBtn.addEventListener("click", e => { e.preventDefault(); location.href = mailHref("Speaking invitation"); });
+  wireMail(document.getElementById("speak-cta-btn"), "Speaking invitation");
+  wireMail(document.getElementById("mail-link"), "Hello from FunkByteTech");
 
   /* ---------- blog posts ----------
      ADD NEW POSTS AT THE TOP of this list — the first one is
