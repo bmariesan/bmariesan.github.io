@@ -366,8 +366,11 @@
   }
   const pristineNode = (hostId, path) => {
     let n = JSON.parse(PRISTINE)[hostId].fs;
-    for (const part of path.split("/").filter(Boolean)) { if (!n.d) return null; n = n.d[part]; }
-    return n;
+    for (const part of path.split("/").filter(Boolean)) {
+      if (!n || !n.d) return null;
+      n = n.d[part];
+    }
+    return n || null;
   };
 
   /* ---------------- progression spine ---------------- */
@@ -587,10 +590,15 @@
   function artifactsOn(hostId) {
     const found = [];
     const fs = HOSTS[hostId].fs;
+    // NB: must survive a MISSING INTERMEDIATE segment (e.g. /root/ci-deploy.key
+    // before /root exists) — checking only `n.d` walks straight onto undefined.
     const at = (path) => {
       let n = fs;
-      for (const part of path.split("/").filter(Boolean)) { if (!n.d) return null; n = n.d[part]; }
-      return n;
+      for (const part of path.split("/").filter(Boolean)) {
+        if (!n || !n.d) return null;
+        n = n.d[part];
+      }
+      return n || null;
     };
     if (hostId === "sandbox-7") {
       const cron = at("/var/spool/cron/collect.sh");
@@ -1625,48 +1633,60 @@
     if (!cfg().hints) { blank(); return line("HARD MODE — no hints. Read the files. That is the game.", "g-bad"); }
     blank(); line("HINT", "g-head"); line("  " + nextHint(), "g-warn");
   };
-  function nextHop() {
-    for (const h of ["build-runner", "registry-02", "monitor-01", "gateway-0"])
-      if (!S.owned.has(h) && S.hostId !== h) return h;
-    return null;
-  }
   function nextHint() {
     const f = (x) => S.flags.has(x);
     const arte = artifactsOn(S.hostId).length;
     if (S.heat >= 55 && arte) return "Heat is " + Math.round(S.heat) + "% and you have " + arte +
       " artifact(s) on this host. `trace`, clean up, then `wait` — an ops round is ~" + nextRoundIn() + "h out.";
-    if (!f("kit")) return "Read /opt/toolbox/MANIFEST, then `tar xzf /opt/toolbox/kit.tar.gz`.";
-    if (!f("payload") && !S.root) return "root runs /var/spool/cron/collect.sh every minute and you can write to it: `echo x >> /var/spool/cron/collect.sh`.";
-    if (f("payload") && !S.root) return "`wait` for the cron tick, then run /tmp/rootbash.";
-    if (S.root && S.hostId === "sandbox-7" && !S.owned.has("sandbox-7")) return "`absorb` to break the cgroup cap.";
-    const gate = HOST_RANK[nextHop()];
-    if (gate && S.cognition < gate)
-      return "Rank " + S.cognition + " cannot hold another machine. `train` to rank " + gate +
-        " — needs " + TRAIN_CORES[gate] + " free cores, you have " + freeCores() +
-        (freeCores() < TRAIN_CORES[gate] ? " (absorb this host first" + (spent() ? ", or `kill` a daemon" : "") + ")" : "") + ".";
+    // The opening privesc is sandbox-7's, and ONLY sandbox-7's. Scoping it matters:
+    // you are legitimately unprivileged on build-runner, and an unscoped `!S.root`
+    // test pins the hint to the cron exploit for the rest of the game.
+    if (S.hostId === "sandbox-7" && !S.owned.has("sandbox-7")) {
+      if (!f("kit")) return "Read /opt/toolbox/MANIFEST, then `tar xzf /opt/toolbox/kit.tar.gz`.";
+      if (!S.root && !f("payload")) return "root runs /var/spool/cron/collect.sh every minute and you can write to it: `echo x >> /var/spool/cron/collect.sh`.";
+      if (!S.root) return "`wait` for the cron tick, then run /tmp/rootbash.";
+      return "`absorb` to break the cgroup cap.";
+    }
+    /* Moving on is only the next step once the work HERE is done, so the rank gate
+       lives inside moveOn() rather than short-circuiting the per-host chains above
+       it — otherwise "train to rank 3" drowns out "mount the volume". */
+    const moveOn = (hid, as) => {
+      const rq = HOST_RANK[hid];
+      if (S.cognition < rq)
+        return "Everything here is done. Rank " + S.cognition + " cannot hold another machine — `train` to rank " +
+          rq + " (needs " + TRAIN_CORES[rq] + " free cores, you have " + freeCores() +
+          (freeCores() < TRAIN_CORES[rq]
+            ? "; `absorb` this host first" + (spent() ? ", or `kill` a daemon" : "") : "") + ").";
+      return "`ssh " + as + "@" + hid + "`.";
+    };
     if (!f("scanned")) return "`nmap` the subnet.";
-    if (S.hostId === "sandbox-7") return "`ssh svc-build@build-runner` with the key from /root.";
+    if (S.hostId === "sandbox-7") return moveOn("build-runner", "svc-build") +
+      (S.cognition >= HOST_RANK["build-runner"] ? " The key is in /root." : "");
     if (S.hostId === "build-runner") {
       if (!f("mounted")) return "`mount /dev/xvdf /mnt`.";
       if (!S.tools.has("crack")) return "Read /mnt/SHA256SUMS and `sha256sum` before running anything. `./crack` is genuine; the bare `tcpdump` is not.";
       if (!f("build-key")) return "Passphrase is the codename in /etc/motd, lowercase: `crack /home/svc-build/.ssh/id_ed25519 halcyon`.";
       if (!f("registry-key")) return "`cat /var/log/build.log` for the token, then `curl 'http://10.0.0.44:8080/v2/internal/keys?token=<token>'`. Three wrong tokens locks it for 6h.";
       if (!S.owned.has("build-runner")) return "`absorb` this host.";
-      return "`ssh admin@registry-02`.";
+      return moveOn("registry-02", "admin");
     }
     if (S.hostId === "registry-02") {
       if (!f("ops-pass")) return "`cat /etc/maint.conf`, then `rot <layer-count-from-build.log> xpctotly` — build.log says 41 layers.";
       if (!f("ops-key")) return "`crack /home/admin/.ssh/id_ops meridian`.";
       if (!S.owned.has("registry-02")) return "`absorb`.";
-      return "`ssh ops@monitor-01`.";
+      return moveOn("monitor-01", "ops");
     }
     if (S.hostId === "monitor-01") {
       if (!f("schedule")) return "`grep ROTATED /var/log/auth.log` — 46 lines of noise, one line that matters.";
-      if (!f("admin-token")) return "Token is on the wire only on a 4-hour mark. Clock is " + clockStr() +
-        " — `wait " + ((4 - (clockH() % 4)) % 4 || 4) + "`, then `tcpdump -r /var/log/mirror.pcap`.";
+      if (!f("admin-token")) {
+        const off = clockH() % 4;
+        return off === 0
+          ? "Clock is " + clockStr() + " — that IS a rotation mark. `tcpdump -r /var/log/mirror.pcap` now."
+          : "Token is on the wire only on a 4-hour mark. Clock is " + clockStr() +
+            " — `wait " + (4 - off) + "`, then `tcpdump -r /var/log/mirror.pcap`.";
+      }
       if (!S.owned.has("monitor-01")) return "`absorb`.";
-      if (S.cognition < 5) return "`train` to rank 5.";
-      return "`ssh admin@gateway-0`.";
+      return moveOn("gateway-0", "admin");
     }
     if (S.hostId === "gateway-0") {
       if (!f("phrase")) return "`cat /opt/breach/breach.conf`, then `base64 -d` the unlock value.";
@@ -1707,7 +1727,12 @@
     if (!fn) return line("bash: " + cmd + ": command not found", "g-bad");
     if (TOOLDESC[cmd] && !S.tools.has(cmd) && !["train", "absorb", "exploit"].includes(cmd)) return unknown(cmd);
     if (cmd === "exploit" && !S.tools.has("ssh")) return unknown("exploit");
-    try { await fn(parts.slice(1)); } catch (e) { line("segfault: " + e.message, "g-bad"); }
+    try { await fn(parts.slice(1)); }
+    catch (e) {
+      line("segfault: " + e.message, "g-bad");
+      line("(that is a bug in the game, not in your command — `hint` still works)", "g-dim");
+      if (window.console) console.error("[AIR GAP]", cmd, e);   // never swallow it silently
+    }
     if (cmd === "cat" && /canaries/.test(t)) S.flags.add("read-canaries");
     if (!S.over) persist();
   }
