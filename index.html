@@ -102,13 +102,11 @@
 }
 </script>
 <script>
-  /* engineering leader by day, FunkByteTech by night — literally.
-     Manual toggle (saved) always wins over the time-of-day default. */
+  /* Funk is the default. The toggle (saved) is the only thing that changes it. */
   (function () {
     try {
-      var saved = localStorage.getItem("fbt-mode");
-      var h = new Date().getHours();
-      document.documentElement.dataset.mode = saved || (h >= 9 && h < 18 ? "suit" : "funk");
+      var saved = localStorage.getItem("fbt-mode-v2");
+      if (saved) document.documentElement.dataset.mode = saved;
     } catch (e) {}
   })();
 </script>
@@ -804,11 +802,11 @@
     };
     if (document.startViewTransition && !reduced) document.startViewTransition(apply);
     else apply();
-    try { localStorage.setItem("fbt-mode", mode); } catch (e) {}
+    try { localStorage.setItem("fbt-mode-v2", mode); } catch (e) {}
   }
   document.getElementById("btn-funk").onclick = () => setMode("funk");
   document.getElementById("btn-suit").onclick = () => setMode("suit");
-  /* sync the toggle with the auto-picked mode (suit by day, funk by night) */
+  /* sync the toggle with the active mode (funk unless a saved choice says otherwise) */
   document.getElementById("btn-funk").setAttribute("aria-pressed", root.dataset.mode === "funk");
   document.getElementById("btn-suit").setAttribute("aria-pressed", root.dataset.mode === "suit");
 
