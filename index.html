@@ -232,11 +232,33 @@
   .mast-nav a { color: var(--muted); }
   .mast-nav a:hover { color: var(--text); }
 
-  /* ---------- hero: overprinted wordmark ---------- */
-  .hero { position: relative; padding: clamp(48px, 9vh, 110px) 0 clamp(56px, 8vh, 96px); }
+  /* burger — hidden until the nav stops fitting beside the wordmark */
+  .nav-toggle {
+    display: none; align-items: center; gap: 9px;
+    background: none; border: 0; cursor: pointer; padding: 6px 0;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--muted); transition: color .25s;
+  }
+  .nav-toggle:hover, .nav-toggle[aria-expanded="true"] { color: var(--text); }
+  .nav-toggle .bars { position: relative; width: 20px; height: 11px; flex: none; }
+  .nav-toggle .bars::before, .nav-toggle .bars::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 1.5px;
+    background: currentColor; transition: transform .28s var(--ease-spring);
+  }
+  .nav-toggle .bars::before { top: 0; }
+  .nav-toggle .bars::after { bottom: 0; }
+  .nav-toggle[aria-expanded="true"] .bars::before { transform: translateY(4.75px) rotate(45deg); }
+  .nav-toggle[aria-expanded="true"] .bars::after { transform: translateY(-4.75px) rotate(-45deg); }
+
+  /* ---------- hero: overprinted wordmark ----------
+     The wordmark takes the SMALLER of a width- and a height-derived size, so
+     masthead + wordmark + lede land above the fold instead of pushing the
+     call to action under it. Vertical padding is height-derived for the same
+     reason — a fixed 110px top pushed the hero off short laptop screens. */
+  .hero { position: relative; padding: clamp(18px, 4vh, 72px) 0 clamp(22px, 4.5vh, 76px); }
   .overprint {
     font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
-    font-size: clamp(78px, 19vw, 270px); line-height: .78; letter-spacing: -.02em;
+    font-size: clamp(52px, min(18vw, 19vh), 270px); line-height: .78; letter-spacing: -.02em;
   }
   .overprint .line { display: block; position: relative; }
   .overprint .line:nth-child(2) { margin-left: clamp(20px, 9vw, 150px); }
@@ -256,7 +278,7 @@
 
   .hero-foot {
     display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: clamp(24px, 6vw, 72px); align-items: end; margin-top: clamp(34px, 6vw, 58px);
+    gap: clamp(24px, 6vw, 72px); align-items: end; margin-top: clamp(20px, 4vh, 58px);
   }
   .lede {
     font-family: var(--font-editorial); font-style: italic;
@@ -519,6 +541,34 @@
     .take .fig, .log-row .state { grid-column: 2; text-align: left; margin-top: 2px; }
   }
 
+  /* below this the four nav words no longer fit beside the wordmark, so they
+     move behind a burger and drop as a panel under the masthead rule */
+  @media (max-width: 640px) {
+    .nav-toggle { display: inline-flex; }
+    .masthead { flex-wrap: nowrap; align-items: center; gap: 16px; }
+    .mast-nav {
+      /* full-bleed past .page's gutter: at left:0 the hero's screen-blended
+         ink stayed visible in the margin beside the panel */
+      position: absolute; top: 100%; z-index: 20;
+      left: calc(var(--gut) * -1); right: calc(var(--gut) * -1);
+      padding-inline: var(--gut);
+      flex-direction: column; gap: 0; align-items: stretch;
+      /* fully opaque: at 97% the hero wordmark and the storm ghosted through */
+      background: var(--bg);
+      border-bottom: 1px solid var(--rule);
+      max-height: 0; overflow: hidden; visibility: hidden;
+      /* visibility switches instantly on open and only AFTER the collapse on
+         close — transitioning it directly leaves it interpolating mid-flight */
+      transition: max-height .32s ease, visibility 0s linear .32s;
+    }
+    .mast-nav[data-open="true"] {
+      max-height: 280px; visibility: visible;
+      transition: max-height .32s ease, visibility 0s;
+    }
+    .mast-nav a { padding: 15px 2px; border-bottom: 1px solid var(--rule-faint); }
+    .mast-nav a:last-child { border-bottom: 0; }
+  }
+
   /* the five labels stop fitting on one line here — drop to icons only.
      The text stays in the DOM (visually hidden) so each link keeps its
      accessible name for screen readers and the tooltip still works. */
@@ -540,6 +590,18 @@
     /* the tracking pushed the Konami sequence's last key onto its own line */
     .term-hint { letter-spacing: .12em; }
   }
+  /* landscape phones and short windows: 3 stacked lines plus the lede simply
+     cannot all fit, so the wordmark gives up more ground than the vh cap alone */
+  @media (max-height: 560px) {
+    .hero { padding: 10px 0 14px; }
+    .overprint { font-size: clamp(34px, min(12vw, 13vh), 110px); }
+    .hero-foot { margin-top: 12px; gap: clamp(16px, 3vw, 40px); }
+    .lede { font-size: clamp(20px, 2.4vw, 30px); }
+    .hero-side { gap: 10px; padding-bottom: 0; }
+    .hero-side p { font-size: 12px; }
+    .stamp { display: none; }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -561,7 +623,11 @@
       <span class="px" aria-hidden="true"></span>
       <span class="wordmark">FUNK<i>·</i>BYTE<i>·</i>TECH</span>
     </div>
-    <nav class="mast-nav" aria-label="Sections">
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mast-nav">
+      <span class="bars" aria-hidden="true"></span>
+      <span>menu</span>
+    </button>
+    <nav class="mast-nav" id="mast-nav" aria-label="Sections">
       <a href="#catalogue">catalogue</a>
       <a href="#reading">reading</a>
       <a href="#log">log</a>
@@ -801,6 +867,21 @@
       <span class="n">${n}</span>
       <span><span class="t">${t}</span><span class="d">${d}</span></span>
     </div>`).join("");
+
+  /* ---------- burger nav (small screens only) ---------- */
+  const navToggle = document.getElementById("nav-toggle");
+  const mastNav = document.getElementById("mast-nav");
+  const setNav = open => {
+    navToggle.setAttribute("aria-expanded", String(open));
+    mastNav.dataset.open = String(open);
+  };
+  setNav(false);
+  navToggle.addEventListener("click", () => setNav(navToggle.getAttribute("aria-expanded") !== "true"));
+  mastNav.addEventListener("click", e => { if (e.target.closest("a")) setNav(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setNav(false); });
+  /* a panel left open while the window grows past the breakpoint would strand
+     the toggle in its open state, so close it on the way out */
+  matchMedia("(min-width: 641px)").addEventListener("change", e => { if (e.matches) setNav(false); });
 
   /* ---------- the embed, armed on demand ----------
      An unarmed YouTube iframe eats wheel events: the page scroll dies the
