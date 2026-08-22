@@ -8,10 +8,11 @@
 > distributed systems, platform engineering, scaling teams, applied AI/ML,
 > Java & Spring, and event-driven architecture.
 
-This site is a single page: https://bmariesan.github.io/. It has two visual
-modes over identical content — "Funk" (the FunkByteTech pseudonym) and "Suit"
-(the engineering-leadership presentation). The mode changes styling and some
-headings only; the substance below is the complete content of the site.
+This site is a single page: https://bmariesan.github.io/, presented as a funk
+record sleeve / liner-notes zine. It reads top to bottom as: masthead, hero,
+the back catalogue (work history), the saga so far (writing), the log
+(incidents), the set list (speaking topics), ticker and footer. The substance
+below is the complete content of the site.
 
 ## Who he is
 
@@ -23,9 +24,21 @@ headings only; the substance below is the complete content of the site.
 
 ## Track record
 
-- Scaled an engineering organization from a handful of engineers to 50+ through hypergrowth.
-- Architected a payments orchestration platform processing billions annually.
-- Led the defense against a multi-wave, large-scale DDoS attack (mitigated).
+- Tekmetric (2021 → now), Director of Engineering, Platform — scaled an engineering
+  organization from a handful of engineers to 50+ through hypergrowth; golden paths
+  and platform teams.
+- Tekmetric (2021 → now), architect — payments orchestration platform processing
+  billions annually.
+- ComplyAdvantage (2019 — 2020), senior software engineer — API gateway and Go rate
+  limiting for the public API.
+- Accesa (2017 — 2019), architect / team lead — B2B commerce absorbing 1M+
+  transactions a day.
+- Virgin Media (2015 — 2016), tech lead — +20% conversion.
+- SDL (2013 — 2014), software engineer — 200M+ events a day.
+- BuddyGuard — payments, P2P and IoT.
+- EBS / NTT — software engineer; 12 products consolidated into one SaaS.
+- ISDC (2010 — 2013), engineer / SRE — Hadoop, CI/CD, the foundations.
+- Led the defense against a multi-wave, large-scale DDoS attack (mitigated, June 2024).
 - Currently researching data at scale, ML, LLMs, and agentic AI.
 
 ## Speaking topics
