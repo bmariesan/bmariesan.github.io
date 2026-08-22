@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-mode="funk">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -106,357 +106,371 @@
   ]
 }
 </script>
-<script>
-  /* Funk is the default. The toggle (saved) is the only thing that changes it. */
-  (function () {
-    try {
-      var saved = localStorage.getItem("fbt-mode-v2");
-      if (saved) document.documentElement.dataset.mode = saved;
-    } catch (e) {}
-  })();
-</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  /* ---------- design tokens: two skins, one skeleton ---------- */
+  /* ---------- tokens: one skin, print idiom ---------- */
   :root {
-    --ease-spring: cubic-bezier(.22, 1.4, .36, 1);
-  }
-  :root[data-mode="funk"] {
     --bg: #08010f;
-    --bg-soft: #10041f;
-    --panel: rgba(255, 255, 255, .045);
-    --panel-border: rgba(255, 46, 196, .35);
     --text: #f4f0ff;
     --muted: #9d8fc0;
     --accent: #ff2ec4;
     --accent-2: #00e5ff;
     --accent-3: #c8ff3e;
-    --font-display: "JetBrains Mono", monospace;
-    --font-body: "JetBrains Mono", monospace;
-    --radius: 6px;
-    --glow: 0 0 24px rgba(255, 46, 196, .25);
-    --veil: 62%;
-    --card-bg: rgba(14, 3, 26, .93);
+    --rule: rgba(244, 240, 255, .16);
+    --rule-soft: rgba(244, 240, 255, .12);
+    --rule-faint: rgba(244, 240, 255, .08);
+    --veil: 66%;
+    --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --font-editorial: "Instrument Serif", Georgia, serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --gut: clamp(20px, 5vw, 72px);
+    /* the reference capped this at 76px, which reads as no air at all on a
+       large screen — the live site breathes at 90-120px and is visibly calmer */
+    --section-pad: clamp(44px, 7vw, 120px);
+    --ease-spring: cubic-bezier(.22, 1.4, .36, 1);
   }
-  :root[data-mode="suit"] {
-    --bg: #0d0e11;
-    --bg-soft: #121419;
-    --panel: #15171d;
-    --panel-border: rgba(255, 255, 255, .09);
-    --text: #eceef2;
-    --muted: #99a1af;
-    --accent: #5b8dff;
-    --accent-2: #5b8dff;
-    --accent-3: #e8b45a;
-    --font-display: "Inter", system-ui, sans-serif;
-    --font-body: "Inter", system-ui, sans-serif;
-    --radius: 14px;
-    --glow: none;
-    --veil: 78%;
-    --card-bg: rgba(21, 23, 29, .96);
-  }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* No overflow-x: hidden on either element. Setting it on one axis forces the
+     other to compute to `auto`, which turns that element into a scroll
+     container — and html + body both scrolling makes Chrome hand off between
+     them on every direction reversal, which reads as the scroll sticking.
+     Nothing here is allowed to exceed the viewport in the first place. */
   html { scroll-behavior: smooth; }
   body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-body);
-    line-height: 1.55;
-    overflow-x: hidden;
-    transition: background .4s ease;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-mono); line-height: 1.6;
   }
-  ::selection { background: var(--accent); color: var(--bg); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { color: var(--accent-3); }
+  ::selection { background: var(--accent-3); color: var(--bg); }
 
-  /* mode-scoped content */
-  [data-mode="funk"] .suit-only { display: none !important; }
-  [data-mode="suit"] .funk-only { display: none !important; }
-
-  /* ---------- header ---------- */
-  header {
-    position: fixed; inset: 0 0 auto 0; z-index: 50;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 18px 28px;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    background: color-mix(in srgb, var(--bg) 55%, transparent);
-    border-bottom: 1px solid var(--panel-border);
-  }
-  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: .06em; }
-  .logo .px {
-    width: 22px; height: 22px; flex: none;
-    background:
-      conic-gradient(from 90deg at 50% 50%, var(--accent) 0 25%, var(--accent-2) 0 50%, var(--accent-3) 0 75%, var(--accent) 0);
-    image-rendering: pixelated;
-    border-radius: 4px;
-    box-shadow: var(--glow);
-  }
-  [data-mode="suit"] .logo .px { background: var(--accent); border-radius: 6px; }
-
-  .mode-toggle {
-    display: flex; gap: 0; border: 1px solid var(--panel-border); border-radius: 999px; overflow: hidden;
-    font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; letter-spacing: .12em;
-  }
-  .mode-toggle button {
-    all: unset; cursor: pointer; padding: 8px 18px; color: var(--muted);
-    transition: background .25s, color .25s;
-  }
-  .mode-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
-  .mode-toggle button:hover:not([aria-pressed="true"]) { color: var(--text); }
-
-  /* ---------- hero ---------- */
-  .hero {
-    position: relative; min-height: 100svh;
-    display: grid; place-items: center; text-align: center;
-    padding: 120px 24px 80px;
-    isolation: isolate;
-  }
-  /* the canvas is fixed behind the WHOLE page, not just the hero */
-  #fx { position: fixed; inset: 0; z-index: -3; width: 100%; height: 100%; }
-  body::before { /* veil: keeps body copy readable over the live background */
-    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  /* ---------- background stack: pixel storm → veil → read-veil → halo → grain ---------- */
+  #fx { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; }
+  .veil {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
     background: color-mix(in srgb, var(--bg) var(--veil), transparent);
-    transition: background .4s ease;
   }
-  body::after { /* CRT scanlines — funk only, full page */
-    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.22) 3px 4px);
-    opacity: 0; transition: opacity .5s;
+  /* the storm steps back the moment the pointer enters something readable —
+     paired with the boost being damped in the canvas loop, so text never
+     has to compete with a bloom under the cursor */
+  .read-veil {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: var(--bg); opacity: 0; transition: opacity .4s ease;
+    will-change: opacity;   /* keeps the fade compositor-only, off the paint path */
   }
-  [data-mode="funk"] body::after { opacity: 1; }
-  .hero::before { /* vignette so the pixel storm never fights the headline */
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse 70% 60% at 50% 50%,
-      var(--bg) 0%,
-      color-mix(in srgb, var(--bg) 88%, transparent) 38%,
-      color-mix(in srgb, var(--bg) 45%, transparent) 62%,
-      transparent 82%);
+  :root.reading .read-veil { opacity: .4; }
+  :root.max-funk .read-veil { opacity: 0 !important; }
+  /* the wrapper is pinned to the viewport and clips its own drifting child,
+     so the animation never reaches the document's scroll width */
+  .halo { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .halo::before {
+    content: ""; position: absolute; inset: -20%;
+    background:
+      radial-gradient(38% 30% at 22% 14%, rgba(255, 46, 196, .16), transparent 70%),
+      radial-gradient(34% 34% at 82% 74%, rgba(0, 229, 255, .12), transparent 70%);
+    animation: drift 26s ease-in-out infinite;
+    will-change: transform;
   }
-  .hero-inner { max-width: 980px; }
+  .grain {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .5;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px);
+  }
+  @keyframes drift { 0%, 100% { transform: none; } 50% { transform: translate(-18px, 14px); } }
 
-  /* prose that sits directly on the live background gets a soft halo
-     so the pixel storm stays decorative and never costs legibility */
-  [data-mode="funk"] .section-label,
-  [data-mode="funk"] .speak-intro,
-  [data-mode="funk"] .tagline,
-  [data-mode="funk"] .kicker,
-  [data-mode="funk"] .posts-head .archive-link,
-  [data-mode="funk"] .contact-line {
-    text-shadow: 0 0 10px var(--bg), 0 0 4px var(--bg), 0 2px 6px var(--bg);
-  }
+  .page { position: relative; z-index: 4; max-width: 1240px; margin: 0 auto; padding: 0 var(--gut); }
 
-  .kicker {
-    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
-    color: var(--accent-2); margin-bottom: 22px;
-  }
-  h1 {
-    font-family: var(--font-display);
-    font-size: clamp(44px, 9vw, 108px);
-    line-height: .98; letter-spacing: -.02em; font-weight: 900;
-    margin-bottom: 26px;
-  }
-  [data-mode="funk"] h1 {
-    text-transform: uppercase;
-    text-shadow: 3px 0 var(--accent-2), -3px 0 var(--accent);
-    animation: glitch 4s infinite steps(1);
-  }
-  @keyframes glitch {
-    0%, 92%, 100% { text-shadow: 3px 0 var(--accent-2), -3px 0 var(--accent); }
-    93% { text-shadow: -5px 0 var(--accent-2), 5px 2px var(--accent); transform: translateX(2px); }
-    94% { text-shadow: 4px -2px var(--accent-2), -4px 0 var(--accent); transform: translateX(-2px); }
-    95% { transform: none; }
-  }
-  .tagline { font-size: clamp(16px, 2.2vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 34px; }
-  .tagline strong { color: var(--text); font-weight: 600; }
-
-  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .btn {
-    font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: .04em;
-    padding: 13px 26px; border-radius: var(--radius); cursor: pointer; text-decoration: none;
-    border: 1px solid var(--accent); color: var(--bg); background: var(--accent);
-    box-shadow: var(--glow);
-    transition: transform .25s var(--ease-spring), box-shadow .25s;
-  }
-  .btn:hover { transform: translateY(-2px) scale(1.02); }
-  /* ghost buttons sit over the animated hero — keep them legible with an
-     opaque-enough backdrop instead of letting the pixel storm bleed through */
-  .btn.ghost {
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    color: var(--text); border-color: var(--panel-border); box-shadow: none;
-  }
-  .btn.ghost:hover { background: color-mix(in srgb, var(--bg) 94%, transparent); border-color: var(--accent); }
-
-  .scroll-hint {
-    position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%);
-    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .3em; color: var(--muted);
-    animation: bob 2.2s ease-in-out infinite;
-  }
-  @keyframes bob { 50% { transform: translate(-50%, 8px); } }
-
-  /* ---------- bento ---------- */
-  .bento-section { max-width: 1180px; margin: 0 auto; padding: 90px 24px 120px; }
-
-  /* every content block carries its own vignette, so the moving background
-     is barely visible wherever there is content — exactly like the hero
-     headline — and stays vivid in the gaps between sections */
-  .bento-section, footer, .marquee {
+  /* every block of running text carries a soft wash of its own, so the storm
+     is barely there under prose and stays vivid out in the margins */
+  .masthead, .hero-foot, .band, footer {
     position: relative;
-    background: radial-gradient(ellipse 82% 72% at 50% 50%,
-      var(--bg) 0%,
-      color-mix(in srgb, var(--bg) 94%, transparent) 42%,
-      color-mix(in srgb, var(--bg) 68%, transparent) 72%,
-      transparent 92%);
   }
-  .section-label {
-    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .28em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: 34px;
+  /* A soft wash, not a panel. An ellipse wider than its box gets clipped at
+     the box edge and reads as a dark rectangle sitting on the storm — which
+     is nothing like the reference. This one fades out well inside its own
+     bounds, so there is no perceptible edge anywhere; the hover read-veil
+     below does the actual heavy lifting for legibility. */
+  .masthead::before, .hero-foot::before, .band::before, footer::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inset: -24px 0;
+    background: radial-gradient(ellipse 82% 66% at 50% 50%,
+      color-mix(in srgb, var(--bg) 84%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 56%, transparent) 44%,
+      color-mix(in srgb, var(--bg) 20%, transparent) 70%,
+      transparent 88%);
   }
-  .bento {
-    display: grid; gap: 16px;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: minmax(160px, auto);
-  }
-  .card {
-    position: relative; overflow: hidden;
-    background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
-    border: 1px solid var(--panel-border);
-    border-radius: var(--radius);
-    padding: 54px 26px 26px; /* top room reserved for the absolute .tag */
-    display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
-    transition: border-color .3s, box-shadow .3s, transform .15s ease-out, background .4s;
-    transform-style: preserve-3d; will-change: transform;
-  }
-  .card:hover { border-color: var(--accent); box-shadow: var(--glow); }
-  [data-mode="suit"] .card:hover { box-shadow: 0 12px 40px rgba(0,0,0,.45); }
+  /* the bands sit inside .page's gutter, so 0 already means "the text column".
+     footer carries its own gutter as padding, so it has to inset by it or its
+     wash runs wider than every band above it. */
+  footer::before { inset: -24px var(--gut); }
 
-  .card .tag {
-    position: absolute; top: 22px; left: 26px;
-    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
-    color: var(--accent-2);
+  /* ---------- masthead ---------- */
+  .masthead {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+    padding: 26px 0 14px; border-bottom: 1px solid var(--rule);
   }
-  .card h3 { font-family: var(--font-display); font-size: 21px; font-weight: 800; line-height: 1.25; }
-  .card p { font-size: 14px; color: var(--muted); }
-  .card .big {
-    font-family: var(--font-display); font-weight: 900; line-height: 1;
-    font-size: clamp(44px, 4.2vw, 64px);
-    background: linear-gradient(120deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand .px {
+    width: 20px; height: 20px; flex: none;
+    background: conic-gradient(from 90deg at 50% 50%,
+      var(--accent) 0 25%, var(--accent-2) 0 50%, var(--accent-3) 0 75%, var(--accent) 0);
+    image-rendering: pixelated;
+    box-shadow: 0 0 20px rgba(255, 46, 196, .3);
   }
-  .card.wide { grid-column: span 2; }
-  .card.tall { grid-row: span 2; }
+  .wordmark {
+    font-family: var(--font-display); font-weight: 900; font-size: 19px;
+    letter-spacing: .14em; text-transform: uppercase; line-height: 1;
+  }
+  .wordmark i { font-style: normal; }
+  .wordmark i:nth-of-type(1) { color: var(--accent); }
+  .wordmark i:nth-of-type(2) { color: var(--accent-2); }
+  .mast-nav {
+    display: flex; gap: 26px; font-size: 11px; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .mast-nav a { color: var(--muted); }
+  .mast-nav a:hover { color: var(--text); }
 
-  /* ---------- writing / posts ---------- */
-  .bento-section.writing { padding-bottom: 10px; }
-  .posts-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 34px; gap: 16px; }
-  .posts-head .section-label { margin: 0; }
-  .archive-link {
-    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .14em;
-    color: var(--accent); text-decoration: none; white-space: nowrap;
+  /* ---------- hero: overprinted wordmark ---------- */
+  .hero { position: relative; padding: clamp(48px, 9vh, 110px) 0 clamp(56px, 8vh, 96px); }
+  .overprint {
+    font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(78px, 19vw, 270px); line-height: .78; letter-spacing: -.02em;
   }
-  .archive-link:hover { text-decoration: underline; }
-  .posts { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
-  .card.post {
-    text-decoration: none; color: inherit;
-    justify-content: space-between; min-height: 240px; grid-row: auto;
+  .overprint .line { display: block; position: relative; }
+  .overprint .line:nth-child(2) { margin-left: clamp(20px, 9vw, 150px); }
+  .overprint .line:nth-child(3) { margin-left: clamp(38px, 17vw, 290px); }
+  /* the misregistration: offset colour impressions, screen-blended */
+  .overprint .ink { position: absolute; mix-blend-mode: screen; }
+  .overprint .ink.c { left: -6px; top: 5px; color: var(--accent-2); opacity: .55; }
+  .overprint .ink.m { left: 7px; top: -4px; color: var(--accent); opacity: .5; }
+  .overprint .ink.y { left: 8px; top: 4px; color: var(--accent-3); opacity: .42; }
+  .overprint .ink.m2 { left: -7px; top: -3px; color: var(--accent); opacity: .45; }
+  .overprint .top { position: relative; }
+  .stamp {
+    position: absolute; right: 0; top: clamp(4px, 6vw, 54px); max-width: 310px;
+    text-align: right; font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--muted); transform: rotate(-2deg);
   }
-  .card.post .meta {
-    display: flex; justify-content: space-between; gap: 12px;
-    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .18em;
-    text-transform: uppercase; color: var(--accent-2); margin-bottom: 14px;
-  }
-  .card.post .snippet { font-size: 14px; color: var(--muted); margin-top: 10px; }
-  .card.post .read {
-    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .14em;
-    color: var(--accent); margin-top: 18px;
-  }
-  .card.post.featured { grid-column: span 2; }
-  .card.post.featured h3 { font-size: clamp(24px, 2.6vw, 32px); }
 
-  /* ---------- speaking ---------- */
-  .speak-intro { max-width: 760px; color: var(--muted); font-size: clamp(15px, 1.9vw, 18px); margin-bottom: 38px; }
-  .speak-intro strong { color: var(--text); }
-  .topics { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
-  .card.topic { min-height: 175px; padding-top: 54px; }
-  .card.topic h3 { font-size: 19px; }
-  .speak-cta { display: flex; gap: 14px; margin-top: 42px; flex-wrap: wrap; }
-  .contact-line {
-    margin-top: 20px; font-family: "JetBrains Mono", monospace; font-size: 13px;
-    letter-spacing: .06em; color: var(--muted);
+  .hero-foot {
+    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(24px, 6vw, 72px); align-items: end; margin-top: clamp(34px, 6vw, 58px);
   }
-  .contact-line a { color: var(--accent); text-decoration: none; }
-  .contact-line a:hover { text-decoration: underline; }
+  .lede {
+    font-family: var(--font-editorial); font-style: italic;
+    font-size: clamp(26px, 3.6vw, 48px); line-height: 1.16; text-wrap: pretty;
+  }
+  .lede em { font-style: italic; color: var(--accent); }
+  .hero-side { display: flex; flex-direction: column; gap: 18px; padding-bottom: 8px; }
+  .hero-side p { font-size: 13px; color: var(--muted); max-width: 34ch; }
+  .actions {
+    display: flex; flex-wrap: wrap; gap: 22px; align-items: center;
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .btn-solid { color: var(--bg); background: var(--accent); padding: 11px 20px; }
+  .btn-solid:hover { color: var(--bg); }
+  .btn-solid.lime { background: var(--accent-3); }
+  .btn-rule { color: var(--text); border-bottom: 1px solid rgba(244, 240, 255, .35); padding-bottom: 3px; transition: border-color .25s; }
+  .btn-rule:hover { border-bottom-color: var(--accent-3); color: var(--text); }
+  .np { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .np span { color: var(--accent-3); }
+  .np .cur { animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-  .marquee {
-    overflow: hidden; padding: 16px 0; margin-top: 30px;
-    border-block: 1px solid var(--panel-border);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+  /* ---------- bands ---------- */
+  section.band { border-top: 1px solid var(--rule); padding: var(--section-pad) 0; }
+  .eyebrow { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
+  .eyebrow-note { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  a.eyebrow-note:hover { color: var(--text); }
+  .band-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 20px; flex-wrap: wrap; margin-bottom: clamp(20px, 3.5vw, 40px);
   }
-  .marquee-track {
-    display: flex; width: max-content;
-    animation: marquee 36s linear infinite;
-    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .22em;
-    text-transform: uppercase; color: var(--muted); white-space: nowrap;
-  }
-  .marquee:hover .marquee-track { animation-play-state: paused; }
-  @keyframes marquee { to { transform: translateX(-50%); } }
 
-  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill {
-    font-family: "JetBrains Mono", monospace; font-size: 12px; padding: 5px 12px;
-    border: 1px solid var(--panel-border); border-radius: 999px; color: var(--text);
+  /* back catalogue */
+  .rec {
+    /* the figure column gets headroom so long units ("gateway & rate limiting")
+       stay on one line instead of wrapping under the numeral */
+    display: grid; grid-template-columns: clamp(90px, 11vw, 150px) minmax(0, 1fr) clamp(120px, 17.5vw, 240px);
+    gap: clamp(18px, 3.5vw, 44px); align-items: start;
+    padding: clamp(24px, 3.2vw, 48px) 0; border-bottom: 1px solid var(--rule-soft);
   }
-  .pill.hot { border-color: var(--accent); color: var(--accent); }
+  .rec .era {
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--accent-2); padding-top: 6px;
+  }
+  .rec .place {
+    display: block; font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(24px, 2.6vw, 36px); text-transform: uppercase; line-height: 1.02;
+  }
+  .rec .role {
+    display: block; margin-top: 6px; font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .rec .what {
+    display: block; margin-top: 12px; font-family: var(--font-editorial);
+    /* 52ch left ~280px of dead air between the prose and the figure on a wide
+       screen, which made the figure look detached from its own row */
+    font-size: clamp(17px, 1.7vw, 22px); line-height: 1.35; max-width: 62ch;
+  }
+  .rec .fig { text-align: right; }
+  .rec .fig b {
+    display: block; font-family: var(--font-display); font-weight: 900;
+    font-size: clamp(46px, 5.5vw, 86px); line-height: .84;
+  }
+  .rec .fig span {
+    display: block; margin-top: 6px; font-size: 11px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  }
 
-  /* ---------- status page parody ---------- */
-  .status-banner {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .16em;
-    border: 1px solid var(--panel-border); border-radius: var(--radius);
-    padding: 16px 20px; margin-bottom: 16px; background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
+  .early-label {
+    margin: clamp(30px, 4vw, 46px) 0 clamp(14px, 2vw, 20px);
+    font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted);
   }
-  .status-banner .dot { width: 10px; height: 10px; border-radius: 50%; background: #3dff8e; box-shadow: 0 0 12px #3dff8e; animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity: .35; } }
-  .status-banner .uptime { margin-left: auto; color: var(--muted); }
-  .incidents { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-  .incident {
-    display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap;
-    border: 1px solid var(--panel-border); border-radius: var(--radius);
-    padding: 14px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
+  .take {
+    display: grid; grid-template-columns: clamp(90px, 11vw, 150px) minmax(0, 1fr) auto;
+    gap: clamp(14px, 3vw, 36px); align-items: baseline; padding: clamp(12px, 1.4vw, 20px) 0;
+    border-bottom: 1px solid var(--rule-faint); font-size: 13px;
   }
-  .incident .when { color: var(--muted); min-width: 110px; }
-  .incident .what { flex: 1; min-width: 220px; }
-  .incident a { color: var(--accent); text-decoration: none; }
-  .badge { font-size: 11px; letter-spacing: .14em; padding: 3px 10px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
-  .badge.ok { color: #3dff8e; border-color: #3dff8e; }
-  .badge.warn { color: var(--accent-3); border-color: var(--accent-3); }
-  .badge.info { color: var(--accent-2); border-color: var(--accent-2); }
-  .telemetry { border: 1px dashed var(--panel-border); border-radius: var(--radius); padding: 16px 20px; font-family: "JetBrains Mono", monospace; font-size: 13px; }
-  .telemetry .tel-label { color: var(--accent); letter-spacing: .2em; font-size: 11px; margin-bottom: 10px; }
-  #gh-feed div { color: var(--muted); padding: 3px 0; }
+  .take .era { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .take .place { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: .03em; text-transform: uppercase; }
+  .take .role { color: var(--muted); }
+  .take .fig { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; text-align: right; }
+  .coda {
+    margin-top: clamp(30px, 4vw, 52px); font-family: var(--font-editorial);
+    font-style: italic; font-size: clamp(18px, 1.9vw, 25px); color: var(--muted); max-width: 56ch;
+  }
+
+  /* reading index */
+  .post {
+    display: grid; grid-template-columns: clamp(70px, 9vw, 132px) minmax(0, 1fr) auto;
+    gap: clamp(16px, 3vw, 40px); align-items: baseline; padding: clamp(22px, 2.8vw, 44px) 0;
+    border-bottom: 1px solid var(--rule-soft); color: inherit; transition: background .2s;
+  }
+  .post:hover { background: rgba(255, 46, 196, .05); color: inherit; }
+  .post .date { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-2); }
+  .post .title { display: block; font-family: var(--font-editorial); font-size: clamp(24px, 3vw, 40px); line-height: 1.1; }
+  .post .snippet { display: block; margin-top: 10px; font-size: 13px; color: var(--muted); max-width: 64ch; }
+  .post .tag { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+
+  .featured {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(22px, 4vw, 50px); align-items: center; padding-top: clamp(28px, 4vw, 48px);
+  }
+  .featured h3 {
+    font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(26px, 3vw, 40px); line-height: 1.02; text-transform: uppercase; margin: 14px 0 12px;
+  }
+  .featured p { font-size: 13px; color: var(--muted); max-width: 44ch; }
+  /* The embed swallows wheel events — the page scroll dies the moment the
+     cursor crosses it. It stays pointer-inert until deliberately armed. */
+  .featured .video { position: relative; }
+  .featured iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; pointer-events: none; }
+  .featured .video.armed iframe { pointer-events: auto; }
+  /* top-left, on its own chip: bare text collided with YouTube's own
+     bottom bar and was unreadable against the thumbnail */
+  .video-arm {
+    position: absolute; inset: 0; cursor: pointer;
+    display: flex; align-items: flex-start; justify-content: flex-start;
+    padding: 12px; background: none; border: 0;
+  }
+  .video-arm span {
+    background: var(--bg); color: var(--muted); padding: 7px 12px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .18em;
+    text-transform: uppercase; transition: color .25s;
+  }
+  .video-arm:hover span { color: var(--accent-3); }
+  .featured .video.armed .video-arm { display: none; }
+
+  /* the log */
+  .log-row {
+    display: grid; grid-template-columns: clamp(80px, 10vw, 140px) minmax(0, 1fr) auto;
+    gap: clamp(14px, 3vw, 36px); align-items: baseline; padding: clamp(16px, 1.7vw, 26px) 0;
+    border-bottom: 1px solid rgba(244, 240, 255, .1); font-size: 13px;
+  }
+  .log-row .when { color: var(--muted); letter-spacing: .1em; }
+  .log-row .state { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+  #gh-feed div {
+    display: grid; grid-template-columns: clamp(80px, 10vw, 140px) minmax(0, 1fr);
+    gap: clamp(14px, 3vw, 36px); padding: clamp(10px, 1.2vw, 16px) 0;
+    border-bottom: 1px solid var(--rule-faint); font-size: 12.5px; color: var(--muted);
+  }
+  #gh-feed div span:first-child { letter-spacing: .1em; }
   #gh-feed b { color: var(--text); font-weight: 700; }
 
-  /* ---------- featured-on (Prime reaction) ---------- */
-  .featured-on {
-    margin-top: 16px; padding: 26px;
-    border: 1px solid var(--panel-border); border-radius: var(--radius); background: var(--card-bg); /* no backdrop-filter here: it broke compositing over the fixed canvas */
-    display: grid; grid-template-columns: 1fr 1.2fr; gap: 26px; align-items: center;
+  /* set list */
+  .setlist { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 clamp(30px, 5vw, 72px); }
+  .track {
+    display: flex; gap: clamp(14px, 2vw, 26px); align-items: baseline;
+    padding: clamp(20px, 2.1vw, 34px) 0; border-bottom: 1px solid rgba(244, 240, 255, .1);
   }
-  .featured-on .video { aspect-ratio: 16 / 9; width: 100%; border: 0; border-radius: calc(var(--radius)); }
-  .feat-label { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .24em; color: var(--accent-3); margin-bottom: 12px; }
-  .featured-on h3 { font-family: var(--font-display); font-size: 22px; margin-bottom: 10px; }
-  .featured-on p { color: var(--muted); font-size: 14px; }
-  .featured-on a { color: var(--accent); text-decoration: none; }
+  .track .n {
+    font-family: var(--font-display); font-weight: 900;
+    font-size: clamp(34px, 3.4vw, 52px); line-height: .8; color: rgba(157, 143, 192, .42);
+  }
+  .track .t {
+    display: block; font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(21px, 2vw, 28px); text-transform: uppercase; line-height: 1.02;
+  }
+  .track .d { display: block; margin-top: 7px; font-size: 12.5px; color: var(--muted); max-width: 38ch; }
+  .intro {
+    font-family: var(--font-editorial); font-style: italic;
+    font-size: clamp(20px, 2.4vw, 32px); line-height: 1.22; max-width: 52ch;
+    margin: clamp(18px, 2.5vw, 28px) 0 clamp(28px, 4vw, 48px);
+  }
+  .stage-note { color: var(--muted); text-transform: none; letter-spacing: .04em; font-size: 13px; }
+
+  /* ticker + footer */
+  .ticker {
+    position: relative; z-index: 4; overflow: hidden; padding: clamp(15px, 1.4vw, 22px) 0;
+    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent);
+  }
+  .ticker-track {
+    display: flex; width: max-content; animation: ticker 44s linear infinite;
+    font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: .2em;
+    text-transform: uppercase; color: rgba(157, 143, 192, .8); white-space: nowrap;
+  }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  /* Centred and stacked. The left/right split left a wide void between the
+     sign-off and a small row of links on any screen past ~1200px; the live
+     site's centred footer is calmer and needs no breakpoint to hold up. */
+  footer {
+    position: relative; z-index: 4; max-width: 1240px; margin: 0 auto;
+    padding: clamp(52px, 7vw, 110px) var(--gut) clamp(52px, 7vw, 100px);
+    text-align: center;
+  }
+  footer .signoff {
+    font-family: var(--font-editorial); font-style: italic;
+    font-size: clamp(24px, 2.8vw, 38px); line-height: 1.25;
+    max-width: 24ch; margin: 0 auto clamp(28px, 4vw, 46px);
+    text-wrap: balance;   /* stops "reading." orphaning onto its own line */
+  }
+  .foot-links {
+    display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+    gap: clamp(18px, 2.4vw, 34px); font-size: 11px; letter-spacing: .18em;
+    text-transform: uppercase;
+  }
+  .foot-links a { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); transition: color .25s; }
+  .foot-links a:hover { color: var(--text); }
+  .foot-links svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+  .foot-bottom {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    margin-top: clamp(30px, 4vw, 50px); padding-top: clamp(20px, 2.6vw, 32px);
+    border-top: 1px solid var(--rule-faint);
+  }
+  footer .meta { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .term-hint { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); opacity: .55; }
 
   /* ---------- hidden terminal ---------- */
   #term {
     position: fixed; inset: 0 0 auto 0; z-index: 200;
-    background: rgba(5, 1, 12, .97); border-bottom: 2px solid var(--accent);
+    background: rgba(5, 1, 12, .97); border-bottom: 1px solid var(--accent);
     max-height: 46vh; display: flex; flex-direction: column;
-    padding: 18px 22px; font-family: "JetBrains Mono", monospace; font-size: 13px;
+    padding: 18px 22px; font-family: var(--font-mono); font-size: 13px;
     transform: translateY(-100%); transition: transform .35s var(--ease-spring);
   }
   #term.open { transform: none; }
@@ -467,324 +481,219 @@
   #term-in { flex: 1; background: none; border: none; outline: none; color: var(--text); font: inherit; caret-color: var(--accent); }
 
   /* ---------- MAXIMUM FUNK ---------- */
-  html.max-funk .hero, html.max-funk .card, html.max-funk header { animation: rainbow 1.2s linear infinite; }
+  :root.max-funk .page, :root.max-funk .ticker, :root.max-funk footer { animation: rainbow 1.2s linear infinite; }
   @keyframes rainbow { to { filter: hue-rotate(360deg); } }
   #toast {
     position: fixed; left: 50%; bottom: 30px; z-index: 300; pointer-events: none;
     transform: translate(-50%, 200%);
-    background: var(--bg-soft); border: 2px solid var(--accent-3); border-radius: var(--radius);
-    padding: 16px 26px; font-family: "JetBrains Mono", monospace; font-size: 13px; letter-spacing: .08em;
-    transition: transform .4s var(--ease-spring); box-shadow: 0 0 30px rgba(200, 255, 62, .3);
+    background: var(--bg); border: 1px solid var(--accent-3);
+    padding: 15px 24px; font-family: var(--font-mono); font-size: 12px;
+    letter-spacing: .16em; text-transform: uppercase; color: var(--accent-3);
+    transition: transform .4s var(--ease-spring);
   }
   #toast.show { transform: translate(-50%, 0); }
-  .term-hint { display: block; margin-top: 16px; font-size: 10px; letter-spacing: .24em; color: var(--muted); opacity: .65; }
 
-  footer {
-    border-top: 1px solid var(--panel-border);
-    padding: 44px 24px; text-align: center;
-    font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .12em; color: var(--muted);
+  /* Three tiers, not one. The old single 860px cut dropped everything to the
+     phone layout on any pane under ~860 — which is most side-by-side windows —
+     leaving the ledger rows single-column with half the width empty. The full
+     three-column layout survives down to ~780px, so it keeps it. */
+  @media (max-width: 780px) {
+    .hero-foot, .featured { grid-template-columns: 1fr; }
+    .stamp { position: static; text-align: left; max-width: none; margin-top: 18px; transform: none; }
+    footer .signoff { max-width: 22ch; }
+    /* the nav can't stay on the masthead line once the wordmark takes the width */
+    .masthead { flex-wrap: wrap; align-items: baseline; gap: 10px 18px; }
+    .mast-nav { gap: 18px; letter-spacing: .14em; flex-wrap: wrap; }
+    #term { max-height: 62vh; font-size: 12px; padding: 14px 16px; }
+    #toast { font-size: 11px; padding: 13px 18px; width: calc(100% - 36px); }
+
+    /* rows keep their leading label column; only the trailing figure moves
+       under the body, so the ledger still reads as a ledger */
+    .rec { grid-template-columns: clamp(78px, 12vw, 130px) minmax(0, 1fr); gap: clamp(14px, 3vw, 28px); }
+    .rec .era { padding-top: 4px; }
+    .rec .fig { grid-column: 2; text-align: left; margin-top: 16px; }
+    .rec .fig b { font-size: clamp(38px, 9vw, 60px); }
+    .post { grid-template-columns: clamp(66px, 11vw, 110px) minmax(0, 1fr); }
+    .post .tag { grid-column: 2; text-align: left; margin-top: 12px; }
+    .take, .log-row, #gh-feed div { grid-template-columns: clamp(78px, 12vw, 130px) minmax(0, 1fr); }
+    .take .fig, .log-row .state { grid-column: 2; text-align: left; margin-top: 2px; }
   }
-  footer a { color: var(--accent); text-decoration: none; }
-  .socials { display: flex; justify-content: center; gap: 14px; margin-bottom: 24px; }
-  .socials a {
-    display: inline-flex; padding: 12px; color: var(--muted);
-    border: 1px solid var(--panel-border); border-radius: 999px;
-    transition: color .25s, border-color .25s, transform .25s var(--ease-spring), box-shadow .25s;
-  }
-  .socials a:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--glow); }
-  .socials svg { width: 19px; height: 19px; fill: currentColor; }
 
-  /* reveal on scroll */
-  .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s var(--ease-spring); }
-  .reveal.in { opacity: 1; transform: none; }
-
-  @media (max-width: 1024px) {
-    /* the Primeagen block must stack before the video gets squeezed */
-    .featured-on { grid-template-columns: 1fr; }
-  }
-
-  @media (max-width: 860px) {
-    /* rows must stay auto-sized here too, or content overlaps the .tag */
-    .bento { grid-template-columns: repeat(2, 1fr); grid-auto-rows: minmax(150px, auto); }
-    .posts { grid-template-columns: 1fr; }
-    .card.post.featured { grid-column: auto; }
-    .topics { grid-template-columns: 1fr; }
-    .bento-section { padding: 70px 20px 90px; }
+  /* the five labels stop fitting on one line here — drop to icons only.
+     The text stays in the DOM (visually hidden) so each link keeps its
+     accessible name for screen readers and the tooltip still works. */
+  @media (max-width: 640px) {
+    .foot-links { gap: 22px; }
+    .foot-links svg { width: 19px; height: 19px; }
+    .foot-links a span {
+      position: absolute; width: 1px; height: 1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
   }
 
   @media (max-width: 560px) {
-    header { padding: 13px 16px; }
-    .logo { font-size: 12px; gap: 8px; }
-    .logo .px { width: 18px; height: 18px; }
-    .mode-toggle { font-size: 11px; }
-    .mode-toggle button { padding: 7px 14px; }
-
-    .hero { padding: 96px 20px 70px; }
-    .kicker { font-size: 11px; letter-spacing: .2em; }
-    .cta-row { flex-direction: column; align-items: stretch; }
-    .btn { text-align: center; }
-
-    .bento-section { padding: 58px 18px 76px; }
-    .bento { grid-template-columns: 1fr; }
-    .card.wide, .card.tall { grid-column: auto; grid-row: auto; }
-    .card { padding: 46px 20px 22px; }
-    .card .tag { top: 18px; left: 20px; }
-    .card .big { font-size: 46px; }
-
-    .posts-head { flex-direction: column; align-items: flex-start; gap: 8px; }
-    .card.post { min-height: 0; padding: 22px 20px; }
-    .card.post .meta { margin-bottom: 10px; }
-
-    .status-banner { gap: 10px; font-size: 11px; padding: 14px 18px; }
-    .status-banner .uptime { margin-left: 0; flex-basis: 100%; }
-    .incident { flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 18px; }
-    .incident .when, .incident .what { min-width: 0; }
-    .telemetry { padding: 16px 18px; font-size: 12px; overflow-x: auto; }
-
-    .featured-on { padding: 22px; gap: 18px; }
-    .speak-cta { flex-direction: column; align-items: stretch; margin-top: 32px; }
-    .card.topic { padding-top: 46px; }
-
-    #term { max-height: 62vh; font-size: 12px; padding: 14px 16px; }
-    .term-hint { font-size: 9px; letter-spacing: .16em; }
-    #toast { font-size: 12px; padding: 14px 18px; width: calc(100% - 36px); }
+    /* only now is there genuinely no room for a label column */
+    .rec, .post, .take, .log-row, #gh-feed div { grid-template-columns: 1fr; gap: 6px; }
+    .rec .era, .post .date, .take .era, .log-row .when { padding-top: 0; }
+    .rec .fig, .post .tag, .take .fig, .log-row .state { grid-column: auto; margin-top: 8px; }
+    .rec .what { margin-top: 10px; }
+    /* the tracking pushed the Konami sequence's last key onto its own line */
+    .term-hint { letter-spacing: .12em; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
-    .reveal { opacity: 1; transform: none; }
   }
 </style>
 
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "08fccbf8837e4c0293cc5f9ae4546ac3"}'></script><!-- End Cloudflare Web Analytics -->  
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "08fccbf8837e4c0293cc5f9ae4546ac3"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
 
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="read-veil" aria-hidden="true"></div>
+<div class="halo" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
-<header>
-  <div class="logo">
-    <span class="px"></span>
-    <span class="funk-only">FUNKBYTETECH</span>
-    <span class="suit-only">BOGDAN&nbsp;MARIEȘAN</span>
-  </div>
-  <nav class="mode-toggle" aria-label="Site personality">
-    <button id="btn-funk" aria-pressed="true">FUNK</button>
-    <button id="btn-suit" aria-pressed="false">SUIT</button>
-  </nav>
-</header>
-
-<section class="hero">
-  <div class="hero-inner">
-    <p class="kicker funk-only">// a developer's saga</p>
-    <p class="kicker suit-only">Engineering leadership · Platform &amp; infrastructure</p>
-
-    <h1 class="funk-only">Funk<br>Byte<br>Tech</h1>
-    <h1 class="suit-only">Bogdan Marieșan</h1>
-
-    <p class="tagline funk-only"><strong>Engineering leader by day. FunkByteTech by night.</strong><br>Subscribe now and become 10× cooler. True story.</p>
-    <p class="tagline suit-only"><strong>Director of Engineering, Platform @ Tekmetric.</strong><br>16+ years building scalable platforms and the teams behind them — from Cluj-Napoca to billions in payments.</p>
-
-    <div class="cta-row">
-      <a class="btn funk-only" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">Read the saga →</a>
-      <a class="btn suit-only" href="https://github.com/bmariesan" target="_blank" rel="noopener">GitHub →</a>
-      <a class="btn ghost funk-only" href="#writing">The saga so far ↓</a>
-      <a class="btn ghost suit-only" href="#writing">Selected writing ↓</a>
+<div class="page">
+  <div class="masthead" data-read>
+    <div class="brand">
+      <span class="px" aria-hidden="true"></span>
+      <span class="wordmark">FUNK<i>·</i>BYTE<i>·</i>TECH</span>
     </div>
+    <nav class="mast-nav" aria-label="Sections">
+      <a href="#catalogue">catalogue</a>
+      <a href="#reading">reading</a>
+      <a href="#log">log</a>
+      <a href="#stage">stage</a>
+    </nav>
   </div>
-  <div class="scroll-hint">SCROLL</div>
-</section>
 
-<section class="bento-section writing" id="writing">
-  <div class="posts-head">
-    <p class="section-label funk-only">// dispatches from the saga</p>
-    <p class="section-label suit-only">Writing</p>
-    <a class="archive-link" href="https://funkbytetech.substack.com/archive" target="_blank" rel="noopener">full archive →</a>
-  </div>
-  <div class="posts" id="posts"></div>
-  <noscript>
-    <p class="contact-line">
-      The post list is rendered with JavaScript — read everything directly on
-      <a href="https://funkbytetech.substack.com/archive">the FunkByteTech archive</a>,
-      or see <a href="/llms.txt">llms.txt</a> for a plain-text summary of this site.
-    </p>
-  </noscript>
+  <section class="hero" id="top">
+    <h1 class="overprint">
+      <span class="line">
+        <span class="ink c" aria-hidden="true">FUNK</span>
+        <span class="ink m" aria-hidden="true">FUNK</span>
+        <span class="top">FUNK</span>
+      </span>
+      <span class="line">
+        <span class="ink y" aria-hidden="true">BYTE</span>
+        <span class="top">BYTE</span>
+      </span>
+      <span class="line">
+        <span class="ink m2" aria-hidden="true">TECH</span>
+        <span class="top">TECH</span>
+      </span>
+    </h1>
+    <p class="stamp">side A · recorded in Cluj-Napoca<br>16 years of takes, one long saga</p>
 
-  <div class="featured-on reveal">
-    <div>
-      <p class="feat-label">AS SEEN ON THE INTERNET</p>
-      <h3 class="funk-only">ThePrimeagen read the saga. On stream.</h3>
-      <h3 class="suit-only">Featured: ThePrimeagen reacts to Episode 01</h3>
-      <p>"I Survived A DDOS" — the DDoS war story got the full reaction treatment. <a href="https://www.youtube.com/watch?v=B4aeIRt3Ka4" target="_blank" rel="noopener">Watch on YouTube →</a></p>
-    </div>
-    <iframe class="video" src="https://www.youtube-nocookie.com/embed/B4aeIRt3Ka4" title="ThePrimeagen — I Survived A DDOS" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-  </div>
-</section>
-
-<section class="bento-section" id="work">
-  <p class="section-label funk-only">// loot collected so far</p>
-  <p class="section-label suit-only">Track record</p>
-
-  <div class="bento">
-    <article class="card reveal">
-      <span class="tag">Experience</span>
-      <div class="big"><span data-count="16">0</span>+</div>
-      <p>years in engineering</p>
-    </article>
-
-    <article class="card reveal">
-      <span class="tag">Scale</span>
-      <div class="big"><span data-count="50">0</span>+</div>
-      <p>engineers scaled through hypergrowth</p>
-    </article>
-
-    <article class="card wide reveal">
-      <span class="tag">Payments</span>
-      <div class="big">$B+</div>
-      <p>processed annually by a payments orchestration platform I architected</p>
-    </article>
-
-    <article class="card wide reveal">
-      <span class="tag">Arsenal</span>
-      <div class="pills">
-        <span class="pill">Java</span><span class="pill">Go</span><span class="pill">Kotlin</span>
-        <span class="pill">AWS</span><span class="pill">Kubernetes</span><span class="pill">Terraform</span>
-        <span class="pill">PostgreSQL</span><span class="pill hot">LLMs</span><span class="pill hot">Agentic AI</span>
+    <div class="hero-foot" data-read>
+      <p class="lede">Engineering leader by day.<br><em>FunkByteTech</em> by night — war stories from production, written the way they actually happened.</p>
+      <div class="hero-side">
+        <p>Bogdan Marieșan · Director of Engineering, Platform @ Tekmetric. Distributed systems, platforms, and the people who keep them up.</p>
+        <div class="actions">
+          <a class="btn-solid" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">read the saga →</a>
+          <a class="btn-rule" href="#stage">book a talk</a>
+        </div>
+        <p class="np">now playing — <span id="np">episode 01 — i fought a ddos</span><span class="cur">_</span></p>
       </div>
-    </article>
-
-    <article class="card reveal">
-      <span class="tag">Base</span>
-      <h3>Cluj-Napoca, RO</h3>
-      <p>travels well for good conferences</p>
-    </article>
-
-    <article class="card reveal">
-      <span class="tag">Now</span>
-      <h3 class="funk-only">Teaching robots to funk</h3>
-      <h3 class="suit-only">Data at scale, ML &amp; LLMs</h3>
-      <p>research &amp; applied agentic AI</p>
-    </article>
-  </div>
-</section>
-
-<section class="bento-section" id="status">
-  <p class="section-label funk-only">// system status</p>
-  <p class="section-label suit-only">Status</p>
-
-  <div class="status-banner">
-    <span class="dot"></span>
-    <span class="funk-only">ALL SYSTEMS FUNKTIONAL</span>
-    <span class="suit-only">ALL SYSTEMS OPERATIONAL</span>
-    <span class="uptime">UPTIME: 16+ YEARS · 0 PERMANENT OUTAGES</span>
-  </div>
-
-  <div class="incidents">
-    <div class="incident reveal">
-      <span class="when">2024-06</span>
-      <span class="what">Multi-wave DDoS attack, millions of requests — <a href="https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell" target="_blank" rel="noopener">read the post-mortem →</a></span>
-      <span class="badge ok">MITIGATED</span>
     </div>
-    <div class="incident reveal">
-      <span class="when">2021 → now</span>
-      <span class="what">Hypergrowth scaling event — engineering org grew from a handful to 50+</span>
-      <span class="badge info">ABSORBED</span>
+  </section>
+
+  <section class="band" id="catalogue" data-read>
+    <div class="band-head">
+      <p class="eyebrow">the back catalogue</p>
+      <p class="eyebrow-note">sixteen years of takes</p>
     </div>
-    <div class="incident reveal">
-      <span class="when">ongoing</span>
-      <span class="what">Payments orchestration platform — billions flowing annually</span>
-      <span class="badge ok">OPERATIONAL</span>
+    <div id="catalogue-rows"></div>
+    <p class="early-label">early takes</p>
+    <div id="early-rows"></div>
+    <p class="coda">Currently teaching machines to be useful: data at scale, LLMs, agents. Mostly at night, when the systems are quiet.</p>
+  </section>
+
+  <section class="band" id="reading" data-read>
+    <div class="band-head">
+      <p class="eyebrow">the saga so far</p>
+      <a class="eyebrow-note" href="https://funkbytetech.substack.com/archive" target="_blank" rel="noopener">full archive →</a>
     </div>
-    <div class="incident reveal">
-      <span class="when">ongoing</span>
-      <span class="what">Data at scale, ML &amp; agentic AI research</span>
-      <span class="badge warn">IN&nbsp;PROGRESS</span>
+    <div id="posts"></div>
+    <noscript>
+      <p class="coda">
+        The post index is rendered with JavaScript — read everything on
+        <a href="https://funkbytetech.substack.com/archive">the FunkByteTech archive</a>,
+        or see <a href="/llms.txt">llms.txt</a> for a plain-text summary of this site.
+      </p>
+    </noscript>
+
+    <div class="featured">
+      <div>
+        <p class="eyebrow-note" style="color: var(--accent-3);">as heard elsewhere</p>
+        <h3>ThePrimeagen read the DDoS episode. On stream.</h3>
+        <p>“I Survived A DDOS” — the full reaction treatment. <a href="https://www.youtube.com/watch?v=B4aeIRt3Ka4" target="_blank" rel="noopener">Watch it →</a></p>
+      </div>
+      <div class="video" id="video">
+        <iframe src="https://www.youtube-nocookie.com/embed/B4aeIRt3Ka4" title="ThePrimeagen — I Survived A DDOS" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <button class="video-arm" type="button"><span>click once to enable the player</span></button>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="telemetry reveal">
-    <p class="tel-label">LIVE TELEMETRY · github.com/bmariesan</p>
-    <div id="gh-feed">establishing uplink…</div>
-  </div>
-</section>
+  <section class="band" id="log" data-read>
+    <div class="band-head">
+      <p class="eyebrow">the log</p>
+      <p class="eyebrow-note">sixteen years up · nothing permanently down</p>
+    </div>
+    <div id="log-rows"></div>
+    <p class="early-label">live telemetry · github.com/bmariesan</p>
+    <div id="gh-feed"><div><span>uplink</span><span>establishing…</span></div></div>
+  </section>
 
-<section class="bento-section" id="speaking">
-  <p class="section-label funk-only">// grab the mic</p>
-  <p class="section-label suit-only">Speaking</p>
+  <section class="band" id="stage" data-read>
+    <p class="eyebrow">the set list</p>
+    <p class="intro">Six things I will happily talk about until someone takes the microphone away. DevTalks, TechSummit, and any room with a distributed system worth complaining about.</p>
+    <div class="setlist" id="tracks"></div>
+    <div class="actions" style="margin-top: clamp(30px, 4vw, 50px);">
+      <a class="btn-solid lime" id="speak-cta" href="#stage">invite me to speak →</a>
+      <span class="stage-note">or just <a href="#reading">read the saga</a> — the talks come from it anyway. Prefer plain email? <a id="mail-link" href="#stage">drop me a line →</a></span>
+    </div>
+  </section>
+</div>
 
-  <p class="speak-intro funk-only"><strong>I talk. A lot.</strong> Preferably on stages — DevTalks, TechSummit, and anywhere else with a mic and a distributed system worth complaining about. These are my favorite rants:</p>
-  <p class="speak-intro suit-only"><strong>Conference speaker</strong> — DevTalks, TechSummit, and community meetups. Talks that turn production war stories into practical lessons on architecture, platforms, and people. Topics I cover:</p>
-
-  <div class="topics">
-    <article class="card topic reveal">
-      <span class="tag">01</span>
-      <h3>Distributed Systems</h3>
-      <p>consensus, failure modes, and everything that breaks at 3 AM</p>
-    </article>
-    <article class="card topic reveal">
-      <span class="tag">02</span>
-      <h3>Platform Engineering</h3>
-      <p>golden paths, internal platforms, and infra teams developers actually like</p>
-    </article>
-    <article class="card topic reveal">
-      <span class="tag">03</span>
-      <h3>Scaling Engineering Teams</h3>
-      <p>from a handful to 50+ through hypergrowth — org design without the drama</p>
-    </article>
-    <article class="card topic reveal">
-      <span class="tag">04</span>
-      <h3>AI &amp; ML, Applied</h3>
-      <p>LLMs and agents put to work where they actually pay off</p>
-    </article>
-    <article class="card topic reveal">
-      <span class="tag">05</span>
-      <h3>Java &amp; Spring</h3>
-      <p>a love letter to the stack that quietly runs the world</p>
-    </article>
-    <article class="card topic reveal">
-      <span class="tag">06</span>
-      <h3>Event-Driven &amp; Software Architecture</h3>
-      <p>message brokers, clean boundaries, and systems that age well</p>
-    </article>
-  </div>
-
-  <div class="speak-cta">
-    <a class="btn" id="speak-cta-btn" href="#speaking">Invite me to speak →</a>
-    <a class="btn ghost funk-only" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">Or just read the saga</a>
-    <a class="btn ghost suit-only" href="https://github.com/bmariesan" target="_blank" rel="noopener">See my work on GitHub</a>
-  </div>
-  <p class="contact-line">
-    Prefer plain email? <a id="mail-link" href="#speaking">drop me a line →</a>
-  </p>
-</section>
-
-<div class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    <span>JAVA&nbsp;◆&nbsp;SPRING BOOT&nbsp;◆&nbsp;KOTLIN&nbsp;◆&nbsp;GO&nbsp;◆&nbsp;PYTHON&nbsp;◆&nbsp;TYPESCRIPT&nbsp;◆&nbsp;AWS&nbsp;◆&nbsp;KUBERNETES&nbsp;◆&nbsp;TERRAFORM&nbsp;◆&nbsp;DOCKER&nbsp;◆&nbsp;ARGO CD&nbsp;◆&nbsp;POSTGRESQL&nbsp;◆&nbsp;MONGODB&nbsp;◆&nbsp;REDIS&nbsp;◆&nbsp;ELASTICSEARCH&nbsp;◆&nbsp;MESSAGE BROKERS&nbsp;◆&nbsp;EVENT-DRIVEN&nbsp;◆&nbsp;LLMS&nbsp;◆&nbsp;AGENTIC AI&nbsp;◆&nbsp;</span>
-    <span>JAVA&nbsp;◆&nbsp;SPRING BOOT&nbsp;◆&nbsp;KOTLIN&nbsp;◆&nbsp;GO&nbsp;◆&nbsp;PYTHON&nbsp;◆&nbsp;TYPESCRIPT&nbsp;◆&nbsp;AWS&nbsp;◆&nbsp;KUBERNETES&nbsp;◆&nbsp;TERRAFORM&nbsp;◆&nbsp;DOCKER&nbsp;◆&nbsp;ARGO CD&nbsp;◆&nbsp;POSTGRESQL&nbsp;◆&nbsp;MONGODB&nbsp;◆&nbsp;REDIS&nbsp;◆&nbsp;ELASTICSEARCH&nbsp;◆&nbsp;MESSAGE BROKERS&nbsp;◆&nbsp;EVENT-DRIVEN&nbsp;◆&nbsp;LLMS&nbsp;◆&nbsp;AGENTIC AI&nbsp;◆&nbsp;</span>
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>java · spring boot · kotlin · go · python · typescript · aws · kubernetes · terraform · docker · argo cd · postgresql · mongodb · redis · elasticsearch · message brokers · event-driven · llms · agentic ai · </span>
+    <span>java · spring boot · kotlin · go · python · typescript · aws · kubernetes · terraform · docker · argo cd · postgresql · mongodb · redis · elasticsearch · message brokers · event-driven · llms · agentic ai · </span>
   </div>
 </div>
 
-<footer>
-  <div class="socials">
-    <a aria-label="GitHub" title="GitHub" href="https://github.com/bmariesan" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18.92-.26 1.9-.38 2.88-.39.98.01 1.96.13 2.88.39 2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-    </a>
-    <a aria-label="LinkedIn" title="LinkedIn" href="https://www.linkedin.com/in/bogdanmariesan/" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z"/></svg>
-    </a>
-    <a aria-label="X (Twitter)" title="X — @funkbytetech" href="https://x.com/funkbytetech" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
-    </a>
-    <a aria-label="YouTube" title="YouTube" href="https://www.youtube.com/@bmariesan" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
-    </a>
-    <a aria-label="Substack" title="Substack — FunkByteTech" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.54 8.24H1.46V5.41h21.08v2.83zM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46zM22.54 0H1.46v2.84h21.08V0z"/></svg>
-    </a>
+<footer data-read>
+  <p class="signoff">Written between incidents. Thanks for reading.</p>
+  <nav class="foot-links" aria-label="Elsewhere">
+      <a title="GitHub" href="https://github.com/bmariesan" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.72-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18.92-.26 1.9-.38 2.88-.39.98.01 1.96.13 2.88.39 2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A10.52 10.52 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span>github</span>
+      </a>
+      <a title="LinkedIn" href="https://www.linkedin.com/in/bogdanmariesan/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+        <span>linkedin</span>
+      </a>
+      <a title="X — @funkbytetech" href="https://x.com/funkbytetech" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
+        <span>twitter</span>
+      </a>
+      <a title="YouTube" href="https://www.youtube.com/@bmariesan" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
+        <span>youtube</span>
+      </a>
+      <a title="Substack — FunkByteTech" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.54 8.24H1.46V5.41h21.08v2.83zM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46zM22.54 0H1.46v2.84h21.08V0z"/></svg>
+        <span>substack</span>
+      </a>
+  </nav>
+  <div class="foot-bottom">
+    <p class="meta">Bogdan Marieșan · Cluj-Napoca · <a href="#top">funkbytetech</a> · © 2026</p>
+    <p class="term-hint">press ~ for terminal · ↑ ↑ ↓ ↓ ← → ← → B A</p>
   </div>
-  <span class="funk-only">MADE WITH ⚡ AND QUESTIONABLE BASS LINES</span>
-  <span class="suit-only">© 2026 Bogdan Marieșan</span>
-  <span class="term-hint">PRESS ~ FOR TERMINAL&nbsp;&nbsp;·&nbsp;&nbsp;↑ ↑ ↓ ↓ ← → ← → B A</span>
 </footer>
 
 <div id="term" aria-hidden="true">
@@ -794,83 +703,128 @@
     <input id="term-in" autocomplete="off" spellcheck="false" aria-label="terminal input">
   </div>
 </div>
-<div id="toast">🏆 ACHIEVEMENT UNLOCKED — You are now 10× cooler. True story.</div>
+<div id="toast">achievement unlocked — you are now 10× cooler. true story.</div>
 
 <script>
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- mode flip with View Transitions ---------- */
-  function setMode(mode) {
-    const apply = () => {
-      root.dataset.mode = mode;
-      document.getElementById("btn-funk").setAttribute("aria-pressed", mode === "funk");
-      document.getElementById("btn-suit").setAttribute("aria-pressed", mode === "suit");
-    };
-    if (document.startViewTransition && !reduced) document.startViewTransition(apply);
-    else apply();
-    try { localStorage.setItem("fbt-mode-v2", mode); } catch (e) {}
-  }
-  document.getElementById("btn-funk").onclick = () => setMode("funk");
-  document.getElementById("btn-suit").onclick = () => setMode("suit");
-  /* sync the toggle with the active mode (funk unless a saved choice says otherwise) */
-  document.getElementById("btn-funk").setAttribute("aria-pressed", root.dataset.mode === "funk");
-  document.getElementById("btn-suit").setAttribute("aria-pressed", root.dataset.mode === "suit");
-
   /* ---------- contact ----------
      The address is assembled at runtime and never appears as a
-     scrapable string in the page source. The HTML carries only a
-     human-readable decoy, which is swapped for a real link below. */
+     scrapable string in the page source. Both entry points are wired
+     on intent rather than at load. */
   const AT = String.fromCharCode(64), DOT = String.fromCharCode(46);
   const mailAddr = () => ["funk", "byte", "tech"].join(DOT) + AT + ["gmail", "com"].join(DOT);
   const mailHref = subject => "mailto:" + mailAddr() + "?subject=" + encodeURIComponent(subject);
 
-  /* the address is never rendered on the page — both entry points just
-     open the mail client with it, wired on intent rather than at load */
   function wireMail(el, subject) {
     if (!el) return;
     const set = () => { el.href = mailHref(subject); };
     ["pointerenter", "focus"].forEach(ev => el.addEventListener(ev, set));
     el.addEventListener("click", e => { e.preventDefault(); location.href = mailHref(subject); });
   }
-  wireMail(document.getElementById("speak-cta-btn"), "Speaking invitation");
+  wireMail(document.getElementById("speak-cta"), "Speaking invitation");
   wireMail(document.getElementById("mail-link"), "Hello from FunkByteTech");
 
-  /* ---------- blog posts ----------
-     ADD NEW POSTS AT THE TOP of this list — the first one is
-     automatically featured (bigger card). Each entry needs:
-     tag, date, title, snippet, url. That's it. */
-  const POSTS = [
-    {
-      tag: "Episode 01",
-      date: "Jun 2024",
-      title: "I fought a DDoS and lived to tell the tale",
-      snippet: "An ordinary June evening, a wall of frantic Slack pings, and millions of requests hammering the front door. The two-week battle that followed — wave after wave, each smarter than the last.",
-      url: "https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell"
-    },
-    {
-      tag: "Prologue",
-      date: "Jun 2024",
-      title: "Welcome to FunkByteTech!",
-      snippet: "Hello, friends and tech enthusiasts! What this saga is about — and how subscribing makes you 10× cooler. True story.",
-      url: "https://funkbytetech.substack.com/p/welcome-to-funkbytetech"
-    }
+  /* ---------- content ----------
+     Edit the arrays, not the markup. POSTS is newest-first; the index
+     treats every post equally, so there is no featured variant. */
+  const CATALOGUE = [
+    { era: "2021 → now", place: "Tekmetric", role: "Director of Engineering, Platform", what: "A handful of engineers became fifty-plus through hypergrowth. Golden paths, platform teams, and an org chart that survived the growth.", figure: "50+", unit: "engineers", color: "var(--accent-2)" },
+    { era: "2021 → now", place: "Tekmetric", role: "Payments orchestration · architect", what: "A payments orchestration platform that moves billions a year — and stays boring in production, which is the entire point.", figure: "$B", unit: "a year", color: "var(--accent-3)" },
+    { era: "2019 — 2020", place: "ComplyAdvantage", role: "Senior software engineer", what: "An API gateway and Go rate limiting that kept the public API standing — the unglamorous work that decides whether the front door holds.", figure: "API", unit: "gateway &amp; rate limiting", color: "var(--accent)" },
+    { era: "2017 — 2019", place: "Accesa", role: "Architect / team lead", what: "B2B commerce built to absorb a million transactions a day without anyone noticing it was there.", figure: "1M+", unit: "transactions / day", color: "var(--accent-2)" }
   ];
-  document.getElementById("posts").innerHTML = POSTS.map((p, i) => `
-    <a class="card post reveal${i === 0 ? " featured" : ""}" href="${p.url}" target="_blank" rel="noopener">
-      <span class="meta"><span>${p.tag}</span><span>${p.date}</span></span>
-      <div>
-        <h3>${p.title}</h3>
-        <p class="snippet">${p.snippet}</p>
-      </div>
-      <span class="read">READ ON SUBSTACK →</span>
+  const EARLY = [
+    { era: "2015 — 2016", place: "Virgin Media", role: "Tech lead", figure: "+20% conversion", color: "var(--accent-3)" },
+    { era: "2013 — 2014", place: "SDL", role: "Software engineer", figure: "200M+ events / day", color: "var(--accent-2)" },
+    { era: "", place: "BuddyGuard", role: "Payments, P2P &amp; IoT", figure: "hardware meets money", color: "var(--accent)" },
+    { era: "", place: "EBS / NTT", role: "Software engineer", figure: "12 products → one SaaS", color: "var(--accent-3)" },
+    { era: "2010 — 2013", place: "ISDC", role: "Engineer / SRE", figure: "Hadoop, CI/CD, the foundations", color: "var(--accent-2)" }
+  ];
+  const POSTS = [
+    { tag: "episode 01", date: "Jun 2024", title: "I fought a DDoS and lived to tell the tale", snippet: "An ordinary June evening, a wall of frantic Slack pings, and millions of requests hammering the front door. Two weeks, wave after wave, each smarter than the last.", url: "https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell" },
+    { tag: "prologue", date: "Jun 2024", title: "Welcome to FunkByteTech", snippet: "What this saga is about, and why the good stories always start at 3 AM.", url: "https://funkbytetech.substack.com/p/welcome-to-funkbytetech" }
+  ];
+  const LOG = [
+    { when: "2024 · 06", what: "Multi-wave DDoS, millions of requests. Two weeks of it. We held.", state: "mitigated", color: "var(--accent-3)" },
+    { when: "2021 → now", what: "Hypergrowth: a handful of engineers became fifty-plus.", state: "absorbed", color: "var(--accent-2)" },
+    { when: "ongoing", what: "Payments orchestration — billions a year, still boring in production.", state: "operational", color: "var(--accent-3)" },
+    { when: "ongoing", what: "Data at scale, ML and agentic AI. Notes to follow.", state: "in progress", color: "var(--accent)" }
+  ];
+  const TRACKS = [
+    ["01", "Distributed systems", "consensus, failure modes, and everything that breaks at 3 AM"],
+    ["02", "Platform engineering", "golden paths and infra teams developers actually like"],
+    ["03", "Scaling teams", "a handful to fifty-plus, org design without the drama"],
+    ["04", "AI &amp; ML, applied", "LLMs and agents put where they actually pay off"],
+    ["05", "Java &amp; Spring", "a love letter to the stack that quietly runs the world"],
+    ["06", "Event-driven architecture", "message brokers, clean boundaries, systems that age well"]
+  ];
+
+  document.getElementById("catalogue-rows").innerHTML = CATALOGUE.map(r => `
+    <div class="rec">
+      <span class="era">${r.era}</span>
+      <span>
+        <span class="place">${r.place}</span>
+        <span class="role">${r.role}</span>
+        <span class="what">${r.what}</span>
+      </span>
+      <span class="fig"><b style="color:${r.color}">${r.figure}</b><span>${r.unit}</span></span>
+    </div>`).join("");
+
+  document.getElementById("early-rows").innerHTML = EARLY.map(t => `
+    <div class="take">
+      <span class="era">${t.era}</span>
+      <span><span class="place">${t.place}</span> <span class="role">— ${t.role}</span></span>
+      <span class="fig" style="color:${t.color}">${t.figure}</span>
+    </div>`).join("");
+
+  document.getElementById("posts").innerHTML = POSTS.map(p => `
+    <a class="post" href="${p.url}" target="_blank" rel="noopener">
+      <span class="date">${p.date}</span>
+      <span>
+        <span class="title">${p.title}</span>
+        <span class="snippet">${p.snippet}</span>
+      </span>
+      <span class="tag">${p.tag} ↗</span>
     </a>`).join("");
 
-  /* ---------- hero canvas: pixel storm (funk) / calm flow (suit) ---------- */
+  document.getElementById("log-rows").innerHTML = LOG.map(l => `
+    <div class="log-row">
+      <span class="when">${l.when}</span>
+      <span>${l.what}</span>
+      <span class="state" style="color:${l.color}">${l.state}</span>
+    </div>`).join("");
+
+  document.getElementById("tracks").innerHTML = TRACKS.map(([n, t, d]) => `
+    <div class="track">
+      <span class="n">${n}</span>
+      <span><span class="t">${t}</span><span class="d">${d}</span></span>
+    </div>`).join("");
+
+  /* ---------- the embed, armed on demand ----------
+     An unarmed YouTube iframe eats wheel events: the page scroll dies the
+     moment the cursor crosses it. It stays pointer-inert until clicked. */
+  const video = document.getElementById("video");
+  if (video) video.querySelector(".video-arm").addEventListener("click", () => video.classList.add("armed"));
+
+  /* ---------- now playing ---------- */
+  const NP = ["episode 01 — i fought a ddos", "a payments platform, humming", "50 engineers, one org chart", "agents, quietly learning"];
+  let npi = 0;
+  if (!reduced) setInterval(() => {
+    npi = (npi + 1) % NP.length;
+    document.getElementById("np").textContent = NP[npi];
+  }, 4200);
+
+  /* ---------- pixel storm ----------
+     Parameters are the ones from the current build on purpose: cell 18,
+     gap 3, alpha cap .85, mouse radius 260. The storm reads better at
+     this scale than the larger-cell variant in the design reference. */
   const canvas = document.getElementById("fx");
   const ctx = canvas.getContext("2d");
-  let W, H, t = 0;
+  const COLORS = ["#ff2ec4", "#00e5ff", "#c8ff3e"];
   const mouse = { x: -9999, y: -9999 };
+  let W, H, t = 0;
 
   /* cap the backing store: phones report dpr 3, which triples paint cost
      for a purely decorative background */
@@ -882,93 +836,53 @@
   }
   resize();
   addEventListener("resize", resize);
+
+  /* the storm gets out of the way of anything you are actually reading:
+     entering a [data-read] block deepens the veil and damps the pointer
+     bloom, so the pattern recedes instead of lighting up under the text */
+  let overRead = false, readMix = 0;
   addEventListener("mousemove", e => {
     const r = canvas.getBoundingClientRect();
     mouse.x = (e.clientX - r.left) * DPR;
     mouse.y = (e.clientY - r.top) * DPR;
+    const now = !!(e.target instanceof Element && e.target.closest("[data-read]"));
+    if (now !== overRead) { overRead = now; root.classList.toggle("reading", now); }
+  });
+  addEventListener("mouseout", e => {
+    if (e.relatedTarget) return;          /* only when the pointer leaves the window */
+    mouse.x = mouse.y = -9999;
+    overRead = false; root.classList.remove("reading");
   });
 
-  const FUNK_COLORS = ["#ff2ec4", "#00e5ff", "#c8ff3e"];
+  function loop() {
+    t += 0.02;
+    const maxFunk = root.classList.contains("max-funk");
+    const target = (overRead && !maxFunk) ? 1 : 0;
+    readMix += (target - readMix) * 0.08;
+    const calm = 1 - readMix;
 
-  function drawFunk() {
     ctx.clearRect(0, 0, W, H);
     const cell = 18 * DPR;
     const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
+    const th = maxFunk ? 0.5 : 0.82;
     for (let j = 0; j < rows; j++) {
       const glitch = Math.sin(t * 0.9 + j * 13.7) > 0.997 ? cell * 2 : 0;
       for (let i = 0; i < cols; i++) {
         const x = i * cell + glitch, y = j * cell;
         const dx = x - mouse.x, dy = y - mouse.y;
-        const boost = Math.max(0, 1 - Math.hypot(dx, dy) / (260 * DPR));
-        let v = Math.sin(i * 0.35 + t) * Math.cos(j * 0.28 - t * 0.6) + boost * 1.6;
-        const th = root.classList.contains("max-funk") ? 0.5 : 0.82;
+        const boost = Math.max(0, 1 - Math.hypot(dx, dy) / (260 * DPR)) * calm;
+        const v = Math.sin(i * 0.35 + t) * Math.cos(j * 0.28 - t * 0.6) + boost * 1.6;
         if (v > th) {
           ctx.globalAlpha = Math.min(0.85, (v - th) * 1.8 + boost * 0.4);
-          ctx.fillStyle = FUNK_COLORS[(i + j) % 3];
+          ctx.fillStyle = COLORS[(i + j) % 3];
           ctx.fillRect(x, y, cell - 3 * DPR, cell - 3 * DPR);
         }
       }
     }
     ctx.globalAlpha = 1;
-  }
-
-  function drawSuit() {
-    ctx.clearRect(0, 0, W, H);
-    const lines = 22;
-    ctx.lineWidth = DPR;
-    for (let j = 0; j < lines; j++) {
-      const baseY = (H / (lines + 1)) * (j + 1);
-      ctx.strokeStyle = "rgba(91,141,255," + (0.04 + 0.05 * Math.sin(j * 0.6 + t * 0.4) ** 2) + ")";
-      ctx.beginPath();
-      for (let x = 0; x <= W; x += 8 * DPR) {
-        const dx = x - mouse.x, dy = baseY - mouse.y;
-        const push = Math.max(0, 1 - Math.hypot(dx, dy) / (300 * DPR)) * 40 * DPR;
-        const y = baseY
-          + Math.sin(x * 0.0016 + t * 0.5 + j * 0.8) * 24 * DPR
-          + Math.sin(x * 0.004 - t * 0.3 + j) * 10 * DPR
-          - push * Math.sign(dy || 1);
-        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  }
-
-  function loop() {
-    t += 0.02;
-    root.dataset.mode === "funk" ? drawFunk() : drawSuit();
     if (!reduced) requestAnimationFrame(loop);
   }
   loop();
-
-  /* ---------- reveal + count-up on scroll ---------- */
-  const io = new IntersectionObserver(entries => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add("in");
-      e.target.querySelectorAll("[data-count]").forEach(el => {
-        const target = +el.dataset.count, start = performance.now();
-        const tick = now => {
-          const p = Math.min(1, (now - start) / 1200);
-          el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-      io.unobserve(e.target);
-    }
-  }, { threshold: 0.25 });
-  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
-
-  /* ---------- card tilt ---------- */
-  if (!reduced) document.querySelectorAll(".card").forEach(card => {
-    card.addEventListener("mousemove", e => {
-      const r = card.getBoundingClientRect();
-      const rx = ((e.clientY - r.top) / r.height - 0.5) * -6;
-      const ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
-      card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
-    });
-    card.addEventListener("mouseleave", () => card.style.transform = "");
-  });
 
   /* ---------- live telemetry: recent public GitHub activity ---------- */
   const ghFeed = document.getElementById("gh-feed");
@@ -986,11 +900,11 @@
         else if (e.type === "WatchEvent") msg = `starred <b>${e.repo.name}</b>`;
         else if (e.type === "PullRequestEvent") msg = `${e.payload.action} a pull request in <b>${repo}</b>`;
         else if (e.type === "IssuesEvent") msg = `${e.payload.action} an issue in <b>${repo}</b>`;
-        if (msg) lines.push(`<div>[${d}] ${msg}</div>`);
+        if (msg) lines.push(`<div><span>${d}</span><span>${msg}</span></div>`);
       }
-      ghFeed.innerHTML = lines.join("") || "<div>quiet on the surface — deep work happening in private repos 🤫</div>";
+      ghFeed.innerHTML = lines.join("") || "<div><span>quiet</span><span>deep work happening in private repos</span></div>";
     })
-    .catch(() => ghFeed.innerHTML = "<div>telemetry temporarily offline (rate limit) — retry later</div>");
+    .catch(() => ghFeed.innerHTML = "<div><span>offline</span><span>telemetry rate-limited — retry later</span></div>");
 
   /* ---------- hidden terminal (press ~) ---------- */
   const term = document.getElementById("term");
@@ -1002,17 +916,16 @@
     termOut.scrollTop = termOut.scrollHeight;
   };
   const CMDS = {
-    "help": () => tprint("commands: whoami · ls talks/ · cat stack.txt · status · saga · prime · invite · email · funk · suit · game (or 'game hard') · clear · exit"),
+    "help": () => tprint("commands: whoami · ls talks/ · cat stack.txt · status · saga · prime · invite · email · funk · game (or 'game hard') · clear · exit"),
     "whoami": () => tprint("Bogdan Marieșan — engineering leader by day, FunkByteTech by night"),
     "ls talks/": () => tprint("distributed-systems/  platform-engineering/  scaling-teams/  applied-ai/  java-spring/  event-driven-architecture/"),
     "cat stack.txt": () => tprint("java spring-boot kotlin go python typescript aws kubernetes terraform docker argo-cd postgresql mongodb redis elasticsearch llms agentic-ai"),
-    "status": () => tprint("⬤ all systems funktional · uptime 16+ years · 0 permanent outages"),
+    "status": () => tprint("all systems funktional · uptime 16+ years · 0 permanent outages"),
     "saga": () => { window.open("https://funkbytetech.substack.com/", "_blank"); tprint("opening the saga…"); },
     "prime": () => { window.open("https://www.youtube.com/watch?v=B4aeIRt3Ka4", "_blank"); tprint("opening ThePrimeagen's reaction…"); },
     "invite": () => { location.href = mailHref("Speaking invitation"); tprint("summoning mail client…"); },
     "email": () => tprint(mailAddr()),
-    "funk": () => { setMode("funk"); tprint("mode: funk 🕺"); },
-    "suit": () => { setMode("suit"); tprint("mode: suit 👔"); },
+    "funk": () => { toggleTerm(false); maximumFunk(); tprint("maximum funk engaged"); },
     "game": () => launchGame(),
     "airgap": () => launchGame(),
     "game hard": () => launchGame("hard"),
@@ -1069,7 +982,6 @@
     if (ki === KONAMI.length) { ki = 0; maximumFunk(); }
   });
   function maximumFunk() {
-    setMode("funk");
     root.classList.add("max-funk");
     toast.classList.add("show");
     chiptune();
