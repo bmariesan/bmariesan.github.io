@@ -1,3 +1,4 @@
 # local tooling / editor
 .claude/
 .DS_Store
+.idea
