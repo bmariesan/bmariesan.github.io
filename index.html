@@ -240,6 +240,13 @@
     text-transform: uppercase; color: var(--muted); transition: color .25s;
   }
   .nav-toggle:hover, .nav-toggle[aria-expanded="true"] { color: var(--text); }
+  /* fixed width so swapping "menu" for "close" does not nudge the burger */
+  .nav-toggle .nav-label { min-width: 5ch; text-align: left; }
+  /* focus moves programmatically when the panel closes, so the ring is seen
+     often enough to be worth taking off the UA default */
+  .nav-toggle:focus-visible, .mast-nav a:focus-visible {
+    outline: 2px solid var(--accent-2); outline-offset: 3px;
+  }
   .nav-toggle .bars { position: relative; width: 20px; height: 11px; flex: none; }
   .nav-toggle .bars::before, .nav-toggle .bars::after {
     content: ""; position: absolute; left: 0; right: 0; height: 1.5px;
@@ -552,7 +559,10 @@
       position: absolute; top: 100%; z-index: 20;
       left: calc(var(--gut) * -1); right: calc(var(--gut) * -1);
       padding-inline: var(--gut);
-      flex-direction: column; gap: 0; align-items: stretch;
+      /* nowrap is load-bearing: the 780px rule above turns wrapping on for the
+         inline nav, and a wrapping flex COLUMN with an animating max-height
+         reflows its items into 2 and 3 columns on the way open */
+      flex-direction: column; flex-wrap: nowrap; gap: 0; align-items: stretch;
       /* fully opaque: at 97% the hero wordmark and the storm ghosted through */
       background: var(--bg);
       border-bottom: 1px solid var(--rule);
@@ -625,7 +635,7 @@
     </div>
     <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mast-nav">
       <span class="bars" aria-hidden="true"></span>
-      <span>menu</span>
+      <span class="nav-label">menu</span>
     </button>
     <nav class="mast-nav" id="mast-nav" aria-label="Sections">
       <a href="#catalogue">catalogue</a>
@@ -871,14 +881,32 @@
   /* ---------- burger nav (small screens only) ---------- */
   const navToggle = document.getElementById("nav-toggle");
   const mastNav = document.getElementById("mast-nav");
+  const navLabel = navToggle.querySelector(".nav-label");
+  const navOpen = () => mastNav.dataset.open === "true";
   const setNav = open => {
     navToggle.setAttribute("aria-expanded", String(open));
     mastNav.dataset.open = String(open);
+    navLabel.textContent = open ? "close" : "menu";
+    /* never strand focus inside a panel that just collapsed */
+    if (!open && mastNav.contains(document.activeElement)) navToggle.focus();
   };
   setNav(false);
-  navToggle.addEventListener("click", () => setNav(navToggle.getAttribute("aria-expanded") !== "true"));
+
+  navToggle.addEventListener("click", () => setNav(!navOpen()));
   mastNav.addEventListener("click", e => { if (e.target.closest("a")) setNav(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") setNav(false); });
+  /* tapping anywhere else dismisses it, the way every other menu behaves */
+  document.addEventListener("click", e => {
+    if (navOpen() && !navToggle.contains(e.target) && !mastNav.contains(e.target)) setNav(false);
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !navOpen()) return;
+    setNav(false);
+    navToggle.focus();
+  });
+  /* the masthead scrolls away with the page, so an open panel sails off the
+     top along with the burger itself and there is no way left to dismiss it —
+     close on the first scroll instead */
+  addEventListener("scroll", () => { if (navOpen()) setNav(false); }, { passive: true });
   /* a panel left open while the window grows past the breakpoint would strand
      the toggle in its open state, so close it on the way out */
   matchMedia("(min-width: 641px)").addEventListener("change", e => { if (e.matches) setNav(false); });
