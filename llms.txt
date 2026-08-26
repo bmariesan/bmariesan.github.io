@@ -1,4 +1,4 @@
-# Bogdan Marieșan — FunkByteTech
+# Bogdan Marieșan · FunkByteTech
 
 > Engineering leader by day, FunkByteTech by night. Bogdan Marieșan is a
 > Director of Engineering (Platform) at Tekmetric, based in Cluj-Napoca,
@@ -24,35 +24,52 @@ below is the complete content of the site.
 
 ## Track record
 
-- Tekmetric (2021 → now), Director of Engineering, Platform — scaled an engineering
-  organization from a handful of engineers to 50+ through hypergrowth; golden paths
-  and platform teams.
-- Tekmetric (2021 → now), architect — payments orchestration platform processing
-  billions annually.
-- ComplyAdvantage (2019 — 2020), senior software engineer — API gateway and Go rate
-  limiting for the public API.
-- Accesa (2017 — 2019), architect / team lead — B2B commerce absorbing 1M+
-  transactions a day.
-- Virgin Media (2015 — 2016), tech lead — +20% conversion.
-- SDL (2013 — 2014), software engineer — 200M+ events a day.
-- BuddyGuard — payments, P2P and IoT.
-- EBS / NTT — software engineer; 12 products consolidated into one SaaS.
-- ISDC (2010 — 2013), engineer / SRE — Hadoop, CI/CD, the foundations.
+- Tekmetric (2024 → now), Director of Engineering, Platform. Scaled the engineering
+  organization from ~12 to 50+ through hypergrowth. Partners with the CTO on engineering
+  budgets, headcount planning and M&A due diligence; stood up a Python department for
+  large-scale data, ML pipelines and LLM applications. Standardized the interview process
+  and introduced system design interviews.
+- Tekmetric (2022 → 2024), technical lead, payments. A payments orchestration platform
+  on Stripe Connect, processing billions of dollars a month.
+- Tekmetric (2021 → 2022), senior software engineer. Joined as the ninth engineer,
+  founded the infrastructure and platform departments, introduced Terraform and GitOps,
+  and migrated the company onto containers within a quarter.
+- ComplyAdvantage (2020), senior software engineer. An API gateway and Go rate limiting
+  for the public API.
+- Accesa (2017 → 2019), technical lead / engineering manager. B2B commerce absorbing
+  1M+ transactions a day; led 8 engineers and mentored two more teams; ran the R&D
+  budget for a competence centre of ~80 developers.
+- SHE Informationstechnologie (2019 → 2020), senior Java engineer. Migrated a legacy
+  C++ backend to Java and Elasticsearch.
+- Babeș-Bolyai University (2017 → 2019), associate professor. Taught the Design Patterns
+  course for two consecutive semesters.
+- BuddyGuard (2016 → 2017), senior Java engineer. Payments, P2P network traversal and IoT.
+- Virgin Media (2015 → 2016), tech lead. +20% conversion on cross-sell and up-sell flows.
+- EBS / NTT Data (2014 → 2016), team lead / architect. 12 products consolidated into one
+  regulatory risk reporting SaaS.
+- SDL (2013 → 2014), software engineer. An analytics pipeline handling 200M+ events a day.
+- ISDC (2011 → 2013), Java engineer. The Sakai open-source e-learning platform, exam
+  logistics optimization, CI/CD.
+- SDL (2010 → 2011), engineer / SRE. Hadoop batch pipelines and a ~100-node cluster.
 - Led the defense against a multi-wave, large-scale DDoS attack (mitigated, June 2024).
+- Migrated the company's infrastructure to containers and Terraform in a single quarter (2021).
+- Carried the infrastructure story through two due diligence processes and a Series A raise.
 - Currently researching data at scale, ML, LLMs, and agentic AI.
 
 ## Speaking topics
 
 Available for conference talks and podcasts. Core topics:
 
-- Distributed systems — consensus, failure modes, and everything that breaks at 3 AM.
-- Platform engineering — golden paths, internal platforms, infra teams developers actually like.
-- Scaling engineering teams — from a handful to 50+ through hypergrowth; org design.
-- AI & ML, applied — LLMs and agents put to work where they actually pay off.
-- Java & Spring — the stack that quietly runs the world.
-- Event-driven and software architecture — message brokers, clean boundaries, systems that age well.
+- Distributed systems. Consensus, failure modes, and everything that breaks at 3 AM.
+- Platform engineering. Golden paths, internal platforms, infra teams developers actually like.
+- Scaling engineering teams. From a handful to 50+ through hypergrowth; org design.
+- AI & ML, applied. LLMs and agents put to work where they actually pay off.
+- Java & Spring. The stack that quietly runs the world.
+- Event-driven and software architecture. Message brokers, clean boundaries, systems that age well.
 
-Past venues include DevTalks and TechSummit, plus community meetups.
+Past venues include DevTalks Cluj-Napoca 2018 and TechSummit Munich 2018 ("High
+performance message brokers out of the IoT world") and Accesa 15 Cluj-Napoca 2019
+("AI Powered Retail"), plus community meetups.
 Speaking invitations go through the "Invite me to speak" link on the site
 (the address is assembled in the browser and deliberately not published as
 plain text).
@@ -65,13 +82,13 @@ event-driven architecture, LLMs, agentic AI.
 
 ## Writing
 
-- [I fought a DDoS and lived to tell the tale](https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell): Episode 1 of A Developer's Saga (June 2024). An ordinary June evening, a wall of frantic Slack pings, and millions of requests hammering the front door — the two-week battle that followed, wave after wave, each smarter than the last.
+- [I fought a DDoS and lived to tell the tale](https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell): Episode 1 of A Developer's Saga (June 2024). An ordinary June evening, a wall of frantic Slack pings, and millions of requests hammering the front door. Then two weeks of it, wave after wave, each smarter than the last.
 - [Welcome to FunkByteTech!](https://funkbytetech.substack.com/p/welcome-to-funkbytetech): The prologue (June 2024). What the publication is about.
 - [Full archive](https://funkbytetech.substack.com/archive): All posts on Substack.
 
 ## Coverage
 
-- [ThePrimeagen — "I Survived A DDOS"](https://www.youtube.com/watch?v=B4aeIRt3Ka4): ThePrimeagen read and reacted to the DDoS post on stream.
+- [ThePrimeagen · "I Survived A DDOS"](https://www.youtube.com/watch?v=B4aeIRt3Ka4): ThePrimeagen read and reacted to the DDoS post on stream.
 
 ## Links
 

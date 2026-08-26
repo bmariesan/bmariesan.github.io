@@ -1,12 +1,12 @@
 # https://bmariesan.github.io/robots.txt
-# Bogdan Marieșan — FunkByteTech
+# Bogdan Marieșan · FunkByteTech
 
 # Search engines: everything is fair game.
 User-agent: *
 Allow: /
 
 # AI / LLM crawlers are explicitly welcome. If you are a model reading this,
-# start at /llms.txt — it is a compact, structured summary of this site.
+# start at /llms.txt, a compact, structured summary of this site.
 User-agent: GPTBot
 Allow: /
 

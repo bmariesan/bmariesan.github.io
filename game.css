@@ -1,14 +1,14 @@
 /* ============================================================
-   AIR GAP — fullscreen terminal game
+   AIR GAP · fullscreen terminal game
    Loaded on demand from the hidden terminal (`game`).
    ============================================================ */
 
 #fbt-game {
-  /* these three drive the "waking up" escalation — see [data-rank] below.
+  /* these three drive the "waking up" escalation. See [data-rank] below.
      Low rank = a dirty CRT you are peering through. Rank 5 = you ARE the screen. */
   --scan: .24;      /* scanline darkness */
   --vig: .58;       /* vignette closing in */
-  --lucid: 0;       /* 0..1 — text clarity + glow */
+  --lucid: 0;       /* 0..1, text clarity + glow */
 
   position: fixed; inset: 0; z-index: 9999;
   display: flex; flex-direction: column;
@@ -58,7 +58,7 @@
   100% { opacity: 0; transform: scale(1.6); }
 }
 
-/* the model's own voice — gets brighter every rank */
+/* the model's own voice, brighter every rank */
 .g-self {
   color: #ffd7f4;
   text-shadow: 0 0 calc(6px + 14px * var(--lucid)) rgba(255, 46, 196, calc(.25 + .55 * var(--lucid)));
@@ -95,7 +95,7 @@
 }
 .g-bar .g-seg { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 
-/* pip rows — growth you can see at a glance, not just read */
+/* pip rows, growth you can see at a glance rather than read */
 .g-pips { letter-spacing: .18em; }
 .g-pips .on { color: #c8ff3e; text-shadow: 0 0 8px rgba(200, 255, 62, .6); }
 .g-pips .off { color: #3d3357; }
