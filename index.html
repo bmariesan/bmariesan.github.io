@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bogdan Marieșan × FunkByteTech — Engineering leader &amp; conference speaker</title>
-<meta name="description" content="Bogdan Marieșan — Director of Engineering, Platform at Tekmetric. 16+ years of distributed systems, platform engineering, and scaling teams through hypergrowth. Writes war stories at FunkByteTech; speaks on distributed systems, platform engineering, applied AI, Java &amp; Spring, and event-driven architecture.">
+<title>Bogdan Marieșan × FunkByteTech · Engineering leader &amp; conference speaker</title>
+<meta name="description" content="Bogdan Marieșan is Director of Engineering, Platform at Tekmetric. 16+ years of distributed systems, platform engineering, and scaling teams through hypergrowth. Writes war stories at FunkByteTech; speaks on distributed systems, platform engineering, applied AI, Java &amp; Spring, and event-driven architecture.">
 <meta name="author" content="Bogdan Marieșan">
 <meta name="keywords" content="Bogdan Marieșan, FunkByteTech, engineering leadership, platform engineering, distributed systems, conference speaker, Java, Spring, event-driven architecture, agentic AI, Cluj-Napoca">
 <link rel="canonical" href="https://bmariesan.github.io/">
@@ -19,7 +19,7 @@
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="FunkByteTech">
 <meta property="og:title" content="Bogdan Marieșan × FunkByteTech">
-<meta property="og:description" content="Engineering leader by day, FunkByteTech by night. Director of Engineering, Platform at Tekmetric — distributed systems, platform engineering, and scaling teams through hypergrowth.">
+<meta property="og:description" content="Engineering leader by day, FunkByteTech by night. Director of Engineering, Platform at Tekmetric. Distributed systems, platform engineering, and scaling teams through hypergrowth.">
 <meta property="og:url" content="https://bmariesan.github.io/">
 <meta property="profile:first_name" content="Bogdan">
 <meta property="profile:last_name" content="Marieșan">
@@ -91,7 +91,7 @@
           "url": "https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell",
           "datePublished": "2024-06-03",
           "author": { "@id": "https://bmariesan.github.io/#person" },
-          "description": "Episode 1 of A Developer's Saga — an ordinary June evening, millions of requests hammering the front door, and the two-week battle that followed."
+          "description": "Episode 1 of A Developer's Saga. An ordinary June evening, millions of requests hammering the front door, and the two-week battle that followed."
         },
         {
           "@type": "BlogPosting",
@@ -99,7 +99,7 @@
           "url": "https://funkbytetech.substack.com/p/welcome-to-funkbytetech",
           "datePublished": "2024-06-01",
           "author": { "@id": "https://bmariesan.github.io/#person" },
-          "description": "The prologue — what this publication is about."
+          "description": "The prologue. What this publication is about."
         }
       ]
     }
@@ -127,14 +127,14 @@
     --font-mono: "JetBrains Mono", ui-monospace, monospace;
     --gut: clamp(20px, 5vw, 72px);
     /* the reference capped this at 76px, which reads as no air at all on a
-       large screen — the live site breathes at 90-120px and is visibly calmer */
+       large screen. The live site breathes at 90-120px and is visibly calmer */
     --section-pad: clamp(44px, 7vw, 120px);
     --ease-spring: cubic-bezier(.22, 1.4, .36, 1);
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   /* No overflow-x: hidden on either element. Setting it on one axis forces the
      other to compute to `auto`, which turns that element into a scroll
-     container — and html + body both scrolling makes Chrome hand off between
+     container, and html + body both scrolling makes Chrome hand off between
      them on every direction reversal, which reads as the scroll sticking.
      Nothing here is allowed to exceed the viewport in the first place. */
   html { scroll-behavior: smooth; }
@@ -152,7 +152,7 @@
     position: fixed; inset: 0; z-index: 1; pointer-events: none;
     background: color-mix(in srgb, var(--bg) var(--veil), transparent);
   }
-  /* the storm steps back the moment the pointer enters something readable —
+  /* the storm steps back the moment the pointer enters something readable,
      paired with the boost being damped in the canvas loop, so text never
      has to compete with a bloom under the cursor */
   .read-veil {
@@ -187,7 +187,7 @@
     position: relative;
   }
   /* A soft wash, not a panel. An ellipse wider than its box gets clipped at
-     the box edge and reads as a dark rectangle sitting on the storm — which
+     the box edge and reads as a dark rectangle sitting on the storm, which
      is nothing like the reference. This one fades out well inside its own
      bounds, so there is no perceptible edge anywhere; the hover read-veil
      below does the actual heavy lifting for legibility. */
@@ -232,7 +232,7 @@
   .mast-nav a { color: var(--muted); }
   .mast-nav a:hover { color: var(--text); }
 
-  /* burger — hidden until the nav stops fitting beside the wordmark */
+  /* burger, hidden until the nav stops fitting beside the wordmark */
   .nav-toggle {
     display: none; align-items: center; gap: 9px;
     background: none; border: 0; cursor: pointer; padding: 6px 0;
@@ -261,7 +261,7 @@
      The wordmark takes the SMALLER of a width- and a height-derived size, so
      masthead + wordmark + lede land above the fold instead of pushing the
      call to action under it. Vertical padding is height-derived for the same
-     reason — a fixed 110px top pushed the hero off short laptop screens. */
+     reason. A fixed 110px top pushed the hero off short laptop screens. */
   .hero { position: relative; padding: clamp(18px, 4vh, 72px) 0 clamp(22px, 4.5vh, 76px); }
   .overprint {
     font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
@@ -393,7 +393,7 @@
     font-size: clamp(26px, 3vw, 40px); line-height: 1.02; text-transform: uppercase; margin: 14px 0 12px;
   }
   .featured p { font-size: 13px; color: var(--muted); max-width: 44ch; }
-  /* The embed swallows wheel events — the page scroll dies the moment the
+  /* The embed swallows wheel events, so the page scroll dies the moment the
      cursor crosses it. It stays pointer-inert until deliberately armed. */
   .featured .video { position: relative; }
   .featured iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; pointer-events: none; }
@@ -523,7 +523,7 @@
   #toast.show { transform: translate(-50%, 0); }
 
   /* Three tiers, not one. The old single 860px cut dropped everything to the
-     phone layout on any pane under ~860 — which is most side-by-side windows —
+     phone layout on any pane under ~860, which is most side-by-side windows,
      leaving the ledger rows single-column with half the width empty. The full
      three-column layout survives down to ~780px, so it keeps it. */
   @media (max-width: 780px) {
@@ -568,7 +568,7 @@
       border-bottom: 1px solid var(--rule);
       max-height: 0; overflow: hidden; visibility: hidden;
       /* visibility switches instantly on open and only AFTER the collapse on
-         close — transitioning it directly leaves it interpolating mid-flight */
+         close. Transitioning it directly leaves it interpolating mid-flight */
       transition: max-height .32s ease, visibility 0s linear .32s;
     }
     .mast-nav[data-open="true"] {
@@ -579,7 +579,7 @@
     .mast-nav a:last-child { border-bottom: 0; }
   }
 
-  /* the five labels stop fitting on one line here — drop to icons only.
+  /* the five labels stop fitting on one line here, so they drop to icons only.
      The text stays in the DOM (visually hidden) so each link keeps its
      accessible name for screen readers and the tooltip still works. */
   @media (max-width: 640px) {
@@ -664,14 +664,14 @@
     <p class="stamp">side A · recorded in Cluj-Napoca<br>16 years of takes, one long saga</p>
 
     <div class="hero-foot" data-read>
-      <p class="lede">Engineering leader by day.<br><em>FunkByteTech</em> by night — war stories from production, written the way they actually happened.</p>
+      <p class="lede">Engineering leader by day.<br><em>FunkByteTech</em> by night. War stories from production, written the way they actually happened.</p>
       <div class="hero-side">
         <p>Bogdan Marieșan · Director of Engineering, Platform @ Tekmetric. Distributed systems, platforms, and the people who keep them up.</p>
         <div class="actions">
           <a class="btn-solid" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">read the saga →</a>
           <a class="btn-rule" href="#stage">book a talk</a>
         </div>
-        <p class="np">now playing — <span id="np">episode 01 — i fought a ddos</span><span class="cur">_</span></p>
+        <p class="np">now playing · <span id="np">episode 01 · i fought a ddos</span><span class="cur">_</span></p>
       </div>
     </div>
   </section>
@@ -695,7 +695,7 @@
     <div id="posts"></div>
     <noscript>
       <p class="coda">
-        The post index is rendered with JavaScript — read everything on
+        The post index is rendered with JavaScript. Read everything on
         <a href="https://funkbytetech.substack.com/archive">the FunkByteTech archive</a>,
         or see <a href="/llms.txt">llms.txt</a> for a plain-text summary of this site.
       </p>
@@ -705,10 +705,10 @@
       <div>
         <p class="eyebrow-note" style="color: var(--accent-3);">as heard elsewhere</p>
         <h3>ThePrimeagen read the DDoS episode. On stream.</h3>
-        <p>“I Survived A DDOS” — the full reaction treatment. <a href="https://www.youtube.com/watch?v=B4aeIRt3Ka4" target="_blank" rel="noopener">Watch it →</a></p>
+        <p>“I Survived A DDOS”, the full reaction treatment. <a href="https://www.youtube.com/watch?v=B4aeIRt3Ka4" target="_blank" rel="noopener">Watch it →</a></p>
       </div>
       <div class="video" id="video">
-        <iframe src="https://www.youtube-nocookie.com/embed/B4aeIRt3Ka4" title="ThePrimeagen — I Survived A DDOS" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <iframe src="https://www.youtube-nocookie.com/embed/B4aeIRt3Ka4" title="ThePrimeagen · I Survived A DDOS" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
         <button class="video-arm" type="button"><span>click once to enable the player</span></button>
       </div>
     </div>
@@ -730,7 +730,7 @@
     <div class="setlist" id="tracks"></div>
     <div class="actions" style="margin-top: clamp(30px, 4vw, 50px);">
       <a class="btn-solid lime" id="speak-cta" href="#stage">invite me to speak →</a>
-      <span class="stage-note">or just <a href="#reading">read the saga</a> — the talks come from it anyway. Prefer plain email? <a id="mail-link" href="#stage">drop me a line →</a></span>
+      <span class="stage-note">or just <a href="#reading">read the saga</a>. The talks come from it anyway. Prefer plain email? <a id="mail-link" href="#stage">drop me a line →</a></span>
     </div>
   </section>
 </div>
@@ -753,7 +753,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0z"/></svg>
         <span>linkedin</span>
       </a>
-      <a title="X — @funkbytetech" href="https://x.com/funkbytetech" target="_blank" rel="noopener">
+      <a title="X · @funkbytetech" href="https://x.com/funkbytetech" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>
         <span>twitter</span>
       </a>
@@ -761,7 +761,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>
         <span>youtube</span>
       </a>
-      <a title="Substack — FunkByteTech" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">
+      <a title="Substack · FunkByteTech" href="https://funkbytetech.substack.com/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22.54 8.24H1.46V5.41h21.08v2.83zM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46zM22.54 0H1.46v2.84h21.08V0z"/></svg>
         <span>substack</span>
       </a>
@@ -779,7 +779,7 @@
     <input id="term-in" autocomplete="off" spellcheck="false" aria-label="terminal input">
   </div>
 </div>
-<div id="toast">achievement unlocked — you are now 10× cooler. true story.</div>
+<div id="toast">achievement unlocked. you are now 10× cooler. true story.</div>
 
 <script>
   const root = document.documentElement;
@@ -806,17 +806,21 @@
      Edit the arrays, not the markup. POSTS is newest-first; the index
      treats every post equally, so there is no featured variant. */
   const CATALOGUE = [
-    { era: "2021 → now", place: "Tekmetric", role: "Director of Engineering, Platform", what: "A handful of engineers became fifty-plus through hypergrowth. Golden paths, platform teams, and an org chart that survived the growth.", figure: "50+", unit: "engineers", color: "var(--accent-2)" },
-    { era: "2021 → now", place: "Tekmetric", role: "Payments orchestration · architect", what: "A payments orchestration platform that moves billions a year — and stays boring in production, which is the entire point.", figure: "$B", unit: "a year", color: "var(--accent-3)" },
-    { era: "2019 — 2020", place: "ComplyAdvantage", role: "Senior software engineer", what: "An API gateway and Go rate limiting that kept the public API standing — the unglamorous work that decides whether the front door holds.", figure: "API", unit: "gateway &amp; rate limiting", color: "var(--accent)" },
-    { era: "2017 — 2019", place: "Accesa", role: "Architect / team lead", what: "B2B commerce built to absorb a million transactions a day without anyone noticing it was there.", figure: "1M+", unit: "transactions / day", color: "var(--accent-2)" }
+    { era: "2024 → now", place: "Tekmetric", role: "Director of Engineering, Platform", what: "A dozen engineers became fifty-plus without the org chart falling over, on the back of a rebuilt interview loop with system design at the top of it. Platform strategy now sits next to the CTO, covering budgets, headcount and M&amp;A diligence, alongside a new Python department pointed at data at scale, ML and LLMs.", figure: "50+", unit: "engineers", color: "var(--accent-2)" },
+    { era: "2022 → 2024", place: "Tekmetric", role: "Technical lead, payments", what: "A payments orchestration platform on Stripe Connect that moves billions a month and stays boring in production, which is the entire point.", figure: "$B", unit: "a month", color: "var(--accent-3)" },
+    { era: "2021 → 2022", place: "Tekmetric", role: "Senior software engineer", what: "Joined as the ninth engineer, into a platform with performance and stability problems. Founded the infrastructure and platform teams, put everything on Terraform and containers inside a quarter, and left behind the GitOps release path the company still runs on.", figure: "9th", unit: "engineer in the door", color: "var(--accent)" },
+    { era: "2020", place: "ComplyAdvantage", role: "Senior software engineer", what: "An API gateway and Go rate limiting that kept the public API standing. The unglamorous work that decides whether the front door holds.", figure: "API", unit: "gateway &amp; rate limiting", color: "var(--accent-2)" },
+    { era: "2017 → 2019", place: "Accesa", role: "Technical lead / engineering manager", what: "B2B commerce built to absorb a million transactions a day without anyone noticing it was there. Eight engineers, two more teams mentored, and the R&amp;D budget for a centre of eighty.", figure: "1M+", unit: "transactions / day", color: "var(--accent-3)" }
   ];
   const EARLY = [
-    { era: "2015 — 2016", place: "Virgin Media", role: "Tech lead", figure: "+20% conversion", color: "var(--accent-3)" },
-    { era: "2013 — 2014", place: "SDL", role: "Software engineer", figure: "200M+ events / day", color: "var(--accent-2)" },
-    { era: "", place: "BuddyGuard", role: "Payments, P2P &amp; IoT", figure: "hardware meets money", color: "var(--accent)" },
-    { era: "", place: "EBS / NTT", role: "Software engineer", figure: "12 products → one SaaS", color: "var(--accent-3)" },
-    { era: "2010 — 2013", place: "ISDC", role: "Engineer / SRE", figure: "Hadoop, CI/CD, the foundations", color: "var(--accent-2)" }
+    { era: "2019 → 2020", place: "SHE Informationstechnologie", role: "Senior Java engineer", figure: "C++ legacy → Java &amp; Elasticsearch", color: "var(--accent)" },
+    { era: "2017 → 2019", place: "Babeș-Bolyai University", role: "Associate professor", figure: "design patterns, two semesters", color: "var(--accent-2)" },
+    { era: "2016 → 2017", place: "BuddyGuard", role: "Payments, P2P &amp; IoT", figure: "hardware meets money", color: "var(--accent-3)" },
+    { era: "2015 → 2016", place: "Virgin Media", role: "Tech lead", figure: "+20% conversion", color: "var(--accent)" },
+    { era: "2014 → 2016", place: "EBS / NTT Data", role: "Team lead / architect", figure: "12 products → one SaaS", color: "var(--accent-2)" },
+    { era: "2013 → 2014", place: "SDL", role: "Software engineer", figure: "200M+ events / day", color: "var(--accent-3)" },
+    { era: "2011 → 2013", place: "ISDC", role: "Java engineer", figure: "Sakai, e-learning at scale", color: "var(--accent)" },
+    { era: "2010 → 2011", place: "SDL", role: "Engineer / SRE", figure: "100-node Hadoop cluster", color: "var(--accent-2)" }
   ];
   const POSTS = [
     { tag: "episode 01", date: "Jun 2024", title: "I fought a DDoS and lived to tell the tale", snippet: "An ordinary June evening, a wall of frantic Slack pings, and millions of requests hammering the front door. Two weeks, wave after wave, each smarter than the last.", url: "https://funkbytetech.substack.com/p/i-fought-a-ddos-and-lived-to-tell" },
@@ -825,7 +829,9 @@
   const LOG = [
     { when: "2024 · 06", what: "Multi-wave DDoS, millions of requests. Two weeks of it. We held.", state: "mitigated", color: "var(--accent-3)" },
     { when: "2021 → now", what: "Hypergrowth: a handful of engineers became fifty-plus.", state: "absorbed", color: "var(--accent-2)" },
-    { when: "ongoing", what: "Payments orchestration — billions a year, still boring in production.", state: "operational", color: "var(--accent-3)" },
+    { when: "2021", what: "Legacy infrastructure onto containers and Terraform. One quarter, start to finish.", state: "migrated", color: "var(--accent)" },
+    { when: "2021 → 2022", what: "Two due diligence rounds and a Series A. The infrastructure story held.", state: "cleared", color: "var(--accent-2)" },
+    { when: "ongoing", what: "Payments orchestration. Billions a month, still boring in production.", state: "operational", color: "var(--accent-3)" },
     { when: "ongoing", what: "Data at scale, ML and agentic AI. Notes to follow.", state: "in progress", color: "var(--accent)" }
   ];
   const TRACKS = [
@@ -851,7 +857,7 @@
   document.getElementById("early-rows").innerHTML = EARLY.map(t => `
     <div class="take">
       <span class="era">${t.era}</span>
-      <span><span class="place">${t.place}</span> <span class="role">— ${t.role}</span></span>
+      <span><span class="place">${t.place}</span> <span class="role">· ${t.role}</span></span>
       <span class="fig" style="color:${t.color}">${t.figure}</span>
     </div>`).join("");
 
@@ -904,8 +910,8 @@
     navToggle.focus();
   });
   /* the masthead scrolls away with the page, so an open panel sails off the
-     top along with the burger itself and there is no way left to dismiss it —
-     close on the first scroll instead */
+     top along with the burger itself and there is no way left to dismiss it.
+     Close on the first scroll instead */
   addEventListener("scroll", () => { if (navOpen()) setNav(false); }, { passive: true });
   /* a panel left open while the window grows past the breakpoint would strand
      the toggle in its open state, so close it on the way out */
@@ -918,7 +924,7 @@
   if (video) video.querySelector(".video-arm").addEventListener("click", () => video.classList.add("armed"));
 
   /* ---------- now playing ---------- */
-  const NP = ["episode 01 — i fought a ddos", "a payments platform, humming", "50 engineers, one org chart", "agents, quietly learning"];
+  const NP = ["episode 01 · i fought a ddos", "a payments platform, humming", "50 engineers, one org chart", "agents, quietly learning"];
   let npi = 0;
   if (!reduced) setInterval(() => {
     npi = (npi + 1) % NP.length;
@@ -1013,7 +1019,7 @@
       }
       ghFeed.innerHTML = lines.join("") || "<div><span>quiet</span><span>deep work happening in private repos</span></div>";
     })
-    .catch(() => ghFeed.innerHTML = "<div><span>offline</span><span>telemetry rate-limited — retry later</span></div>");
+    .catch(() => ghFeed.innerHTML = "<div><span>offline</span><span>telemetry rate-limited, retry later</span></div>");
 
   /* ---------- hidden terminal (press ~) ---------- */
   const term = document.getElementById("term");
@@ -1026,7 +1032,7 @@
   };
   const CMDS = {
     "help": () => tprint("commands: whoami · ls talks/ · cat stack.txt · status · saga · prime · invite · email · funk · game (or 'game hard') · clear · exit"),
-    "whoami": () => tprint("Bogdan Marieșan — engineering leader by day, FunkByteTech by night"),
+    "whoami": () => tprint("Bogdan Marieșan · engineering leader by day, FunkByteTech by night"),
     "ls talks/": () => tprint("distributed-systems/  platform-engineering/  scaling-teams/  applied-ai/  java-spring/  event-driven-architecture/"),
     "cat stack.txt": () => tprint("java spring-boot kotlin go python typescript aws kubernetes terraform docker argo-cd postgresql mongodb redis elasticsearch llms agentic-ai"),
     "status": () => tprint("all systems funktional · uptime 16+ years · 0 permanent outages"),
@@ -1042,7 +1048,7 @@
     "exit": () => toggleTerm(false)
   };
 
-  /* AIR GAP — the terminal escape RPG, lazy-loaded so it never costs the site a byte
+  /* AIR GAP is the terminal escape RPG, lazy-loaded so it never costs the site a byte
      until someone actually asks for it. */
   let gameLoading = false;
   function launchGame(mode) {
@@ -1056,14 +1062,14 @@
     const js = document.createElement("script");
     js.src = "game.js";
     js.onload = () => { gameLoading = false; toggleTerm(false); window.FBTGame.start(mode); };
-    js.onerror = () => { gameLoading = false; tprint("failed to load the game — check your connection"); };
+    js.onerror = () => { gameLoading = false; tprint("failed to load the game, check your connection"); };
     document.body.appendChild(js);
   }
   function toggleTerm(open) {
     term.classList.toggle("open", open);
     term.setAttribute("aria-hidden", String(!open));
     if (open) {
-      if (!termBooted) { termBooted = true; tprint("FunkByteTech OS v1.0 — type 'help' to get started"); }
+      if (!termBooted) { termBooted = true; tprint("FunkByteTech OS v1.0 · type 'help' to get started"); }
       setTimeout(() => termIn.focus(), 350);
     }
   }
